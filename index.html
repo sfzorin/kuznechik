@@ -1,0 +1,1206 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>В траве сидел кузнечик</title>
+<style>
+:root {
+  --paper: #f6f1e6;
+  --ink: #1a1a1a;
+  --section: #8d1d1d;
+  --turkish: #1e4e92;
+  --melody-blue: #1f5fbf;
+  --current: #f0b400;
+  --current-border: #c89400;
+  --done: #4a8f3a;
+  --staff: #9a9a9a;
+  --highlight-bg: #ffe08a;
+  --highlight-text: #8d1d1d;
+  --card-border: #f0b400;
+  --btn-shadow: 0 3px 0 #b8a88a;
+}
+* { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  min-height: 100%;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+body { padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+#app { max-width: 520px; margin: 0 auto; }
+.screen { display: none; padding: 1rem 1.1rem 1.5rem; }
+.screen.active { display: block; }
+
+.start-inner { text-align: center; padding: 0.5rem 0 1rem; }
+.hopper { width: 140px; height: auto; margin: 0 auto 0.5rem; display: block; }
+h1 { font-size: clamp(1.5rem, 6vw, 1.85rem); font-weight: 800; margin: 0.25rem 0; line-height: 1.2; }
+.subtitle-tr { color: var(--turkish); font-size: 1.05rem; margin: 0 0 1rem; font-weight: 600; }
+.reassure { font-size: 1.05rem; margin: 0.35rem 0; line-height: 1.45; }
+.reassure-tr { color: var(--turkish); font-size: 0.95rem; margin: 0 0 1.25rem; }
+
+.mode-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 0.65rem; margin: 1rem 0; }
+.mode-card {
+  border: 3px solid #d4cbb8;
+  border-radius: 14px;
+  background: #fffef9;
+  padding: 0.85rem 0.5rem;
+  cursor: pointer;
+  text-align: center;
+  font: inherit;
+  box-shadow: var(--btn-shadow);
+}
+.mode-card.selected { border-color: var(--card-border); background: #fff9e6; }
+.mode-title { display: block; font-weight: 700; font-size: 1rem; }
+.mode-meta { display: block; font-size: 0.85rem; color: #666; margin-top: 0.2rem; }
+
+.best-line { font-size: 0.95rem; color: #555; margin: 0.5rem 0; }
+
+.start-actions { display: flex; flex-direction: column; gap: 0.65rem; margin-top: 1rem; }
+.btn-primary, .btn-secondary, .btn-ghost {
+  border: none;
+  border-radius: 14px;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: var(--btn-shadow);
+}
+.btn-primary {
+  background: linear-gradient(180deg, #ffd54a, #f0b400);
+  color: #1a1a1a;
+  min-height: 72px;
+  font-size: 1.35rem;
+  padding: 0.75rem 1rem;
+}
+.btn-secondary {
+  background: #fff;
+  border: 2px solid #ccc4b0;
+  padding: 0.65rem 1rem;
+  font-size: 1.05rem;
+}
+.btn-ghost {
+  background: transparent;
+  box-shadow: none;
+  color: #666;
+  font-size: 0.95rem;
+  padding: 0.5rem;
+}
+
+.panel { text-align: center; padding: 2rem 0.5rem; }
+.panel h2 { color: var(--section); }
+
+.practice-head { margin-bottom: 0.5rem; }
+.section-label { color: var(--section); font-weight: 700; font-size: 0.95rem; margin: 0 0 0.35rem; text-align: center; }
+.progress-row { display: flex; align-items: center; gap: 0.5rem; font-size: 0.9rem; font-weight: 600; }
+.progress-bar { flex: 1; height: 6px; background: #ddd5c4; border-radius: 4px; overflow: hidden; }
+#progress-fill { height: 100%; width: 0%; background: var(--current); transition: width 0.25s ease; }
+
+.staff-wrap { overflow-x: auto; margin: 0.5rem -0.25rem 0.75rem; -webkit-overflow-scrolling: touch; }
+.staff {
+  position: relative;
+  min-width: 100%;
+  height: clamp(150px, 38vw, 200px);
+}
+.staff svg { display: block; width: 100%; height: 100%; }
+.str-label { fill: #888; font-size: 11px; font-weight: 600; }
+.staff-line { stroke: var(--staff); stroke-width: 1.2; }
+.playhead { stroke: #c62828; stroke-width: 2; }
+.note-num { font-weight: 800; font-size: clamp(18px, 5vw, 26px); text-anchor: middle; dominant-baseline: middle; }
+.note-mel { fill: var(--ink); }
+.note-mel.done { fill: var(--done); }
+.note-bass { fill: var(--melody-blue); font-size: clamp(16px, 4.5vw, 22px); }
+.note-cur-circle { fill: var(--current); stroke: var(--current-border); stroke-width: 2; }
+
+.lyrics { text-align: center; margin: 0.5rem 0 1rem; line-height: 1.5; }
+.lyric-ru { font-size: clamp(1.2rem, 4.5vw, 1.45rem); font-weight: 700; margin: 0 0 0.35rem; }
+.lyric-tr { font-size: clamp(1rem, 3.8vw, 1.15rem); color: var(--turkish); font-weight: 600; margin: 0; }
+.syl-hi { background: var(--highlight-bg); color: var(--highlight-text); border-radius: 6px; padding: 0 0.12em; }
+
+.hint-box {
+  background: #fff9e8;
+  border: 2px solid #e8d4a0;
+  border-radius: 14px;
+  padding: 1rem;
+  margin: 0.75rem 0;
+  text-align: center;
+}
+.hint-box p { margin: 0.35rem 0; font-size: 1.05rem; }
+.hint-sketch { margin: 0.5rem auto; max-width: 200px; }
+.hint-box .btn-primary { min-height: 52px; font-size: 1.1rem; margin-top: 0.5rem; width: 100%; }
+
+.listen-row { display: flex; align-items: center; gap: 0.65rem; margin: 0.5rem 0; }
+.level-meter {
+  width: 48px; height: 10px; background: #ddd5c4; border-radius: 5px; overflow: hidden;
+}
+#level-fill { display: block; height: 100%; width: 0%; background: #7cb87c; transition: width 0.08s linear; }
+.listen-status { margin: 0; font-size: 0.95rem; color: #555; flex: 1; }
+.practice-actions { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; margin-top: 0.5rem; }
+
+.end-inner { text-align: center; padding: 1rem 0; }
+.stars { font-size: 2.8rem; letter-spacing: 0.15em; margin: 0.5rem 0; color: #d4a017; }
+.end-msg { font-size: 1.35rem; font-weight: 700; margin: 0.5rem 0; }
+.end-msg-tr { color: var(--turkish); font-size: 1.1rem; font-weight: 600; }
+.time-taken { font-size: 1rem; color: #666; }
+.confetti { position: fixed; inset: 0; pointer-events: none; z-index: 10; width: 100%; height: 100%; }
+
+@media (orientation: landscape) and (max-height: 500px) {
+  .staff { height: 120px; }
+  .note-num { font-size: 18px; }
+  h1 { font-size: 1.35rem; }
+  .btn-primary { min-height: 56px; font-size: 1.15rem; }
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <section id="screen-start" class="screen active">
+    <div class="start-inner">
+      <svg class="hopper" viewBox="0 0 120 80" aria-hidden="true">
+        <ellipse cx="60" cy="55" rx="28" ry="18" fill="#6cb04a" stroke="#3d7a28" stroke-width="2"/>
+        <circle cx="85" cy="42" r="14" fill="#6cb04a" stroke="#3d7a28" stroke-width="2"/>
+        <ellipse cx="88" cy="40" rx="5" ry="7" fill="#1a1a1a"/>
+        <path d="M75 30 Q95 10 110 25" fill="none" stroke="#3d7a28" stroke-width="3" stroke-linecap="round"/>
+        <path d="M40 55 L25 70 M50 58 L35 75 M70 58 L55 75 M80 55 L68 72" stroke="#3d7a28" stroke-width="2.5" stroke-linecap="round"/>
+        <path d="M32 48 Q20 35 15 45" fill="none" stroke="#5a9e3e" stroke-width="2"/>
+      </svg>
+      <h1>В траве сидел кузнечик</h1>
+      <p class="subtitle-tr">Çimende bir çekirge</p>
+      <p class="reassure">Играй как удобно, можно медленно. Ошибки не страшны.</p>
+      <p class="reassure-tr">Yavaş çalabilirsin. Yanılmak sorun değil.</p>
+      <div class="mode-cards" role="radiogroup" aria-label="Режим">
+        <button type="button" class="mode-card selected" data-mode="pass1">
+          <span class="mode-title">Куплет и припев</span>
+          <span class="mode-meta">60 нот</span>
+        </button>
+        <button type="button" class="mode-card" data-mode="full">
+          <span class="mode-title">Вся песня</span>
+          <span class="mode-meta">120 нот</span>
+        </button>
+      </div>
+      <p id="best-start" class="best-line" hidden></p>
+      <div class="start-actions">
+        <button type="button" id="btn-listen-start" class="btn-secondary">Послушать</button>
+        <button type="button" id="btn-start" class="btn-primary">Начать</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="screen-mic" class="screen">
+    <div class="panel">
+      <h2>Нужен микрофон</h2>
+      <p>Чтобы приложение слышало гитару, разреши доступ к микрофону в настройках браузера.</p>
+      <p class="subtitle-tr">Mikrofon izni gerekli — gitara sesini duymak için.</p>
+      <button type="button" id="btn-mic-retry" class="btn-primary">Попробовать снова</button>
+      <button type="button" id="btn-mic-back" class="btn-secondary">Назад</button>
+    </div>
+  </section>
+
+  <section id="screen-practice" class="screen">
+    <header class="practice-head">
+      <p id="section-label" class="section-label"></p>
+      <div class="progress-row">
+        <span id="progress-text">0 / 60</span>
+        <div class="progress-bar"><div id="progress-fill"></div></div>
+      </div>
+    </header>
+    <div id="staff-wrap" class="staff-wrap"></div>
+    <div id="lyrics" class="lyrics"></div>
+    <div id="hint-box" class="hint-box" hidden></div>
+    <div class="listen-row">
+      <div class="level-meter"><span id="level-fill"></span></div>
+      <p id="listen-status" class="listen-status">слушаю…</p>
+    </div>
+    <div class="practice-actions">
+      <button type="button" id="btn-listen-practice" class="btn-secondary">Послушать</button>
+      <button type="button" id="btn-finish" class="btn-ghost">Закончить</button>
+    </div>
+  </section>
+
+  <section id="screen-end" class="screen">
+    <canvas id="confetti" class="confetti" hidden></canvas>
+    <div class="end-inner">
+      <p id="stars-display" class="stars" aria-label="Звёзды"></p>
+      <p id="msg-ru" class="end-msg"></p>
+      <p id="msg-tr" class="end-msg-tr"></p>
+      <p id="time-taken" class="time-taken"></p>
+      <p id="best-end" class="best-line"></p>
+      <button type="button" id="btn-again" class="btn-primary">Ещё раз</button>
+      <button type="button" id="btn-home" class="btn-secondary">На главную</button>
+    </div>
+  </section>
+</div>
+<script id="engine">
+
+const SONG = {"events": [{"beat": 0.0, "dur": 1, "mel": [1, 5], "bass": null, "line": 0, "note": 0, "pas": 0}, {"beat": 1.0, "dur": 1, "mel": [1, 0], "bass": [5, 0], "line": 0, "note": 1, "pas": 0}, {"beat": 2.0, "dur": 1, "mel": [1, 5], "bass": null, "line": 0, "note": 2, "pas": 0}, {"beat": 3.0, "dur": 1, "mel": [1, 0], "bass": null, "line": 0, "note": 3, "pas": 0}, {"beat": 4.0, "dur": 1, "mel": [1, 5], "bass": null, "line": 0, "note": 4, "pas": 0}, {"beat": 5.0, "dur": 1, "mel": [1, 4], "bass": [6, 0], "line": 0, "note": 5, "pas": 0}, {"beat": 6.0, "dur": 2, "mel": [1, 4], "bass": null, "line": 0, "note": 6, "pas": 0}, {"beat": 8.0, "dur": 1, "mel": [1, 4], "bass": null, "line": 1, "note": 0, "pas": 0}, {"beat": 9.0, "dur": 1, "mel": [1, 0], "bass": [6, 0], "line": 1, "note": 1, "pas": 0}, {"beat": 10.0, "dur": 1, "mel": [1, 4], "bass": null, "line": 1, "note": 2, "pas": 0}, {"beat": 11.0, "dur": 1, "mel": [1, 0], "bass": null, "line": 1, "note": 3, "pas": 0}, {"beat": 12.0, "dur": 1, "mel": [1, 4], "bass": null, "line": 1, "note": 4, "pas": 0}, {"beat": 13.0, "dur": 1, "mel": [1, 5], "bass": [5, 0], "line": 1, "note": 5, "pas": 0}, {"beat": 14.0, "dur": 2, "mel": [1, 5], "bass": null, "line": 1, "note": 6, "pas": 0}, {"beat": 16.0, "dur": 1, "mel": [1, 5], "bass": null, "line": 2, "note": 0, "pas": 0}, {"beat": 17.0, "dur": 1, "mel": [1, 0], "bass": [5, 0], "line": 2, "note": 1, "pas": 0}, {"beat": 18.0, "dur": 1, "mel": [1, 5], "bass": null, "line": 2, "note": 2, "pas": 0}, {"beat": 19.0, "dur": 1, "mel": [1, 0], "bass": null, "line": 2, "note": 3, "pas": 0}, {"beat": 20.0, "dur": 1, "mel": [1, 5], "bass": null, "line": 2, "note": 4, "pas": 0}, {"beat": 21.0, "dur": 1, "mel": [1, 4], "bass": [6, 0], "line": 2, "note": 5, "pas": 0}, {"beat": 22.0, "dur": 2, "mel": [1, 4], "bass": null, "line": 2, "note": 6, "pas": 0}, {"beat": 24.0, "dur": 1, "mel": [1, 4], "bass": null, "line": 3, "note": 0, "pas": 0}, {"beat": 25.0, "dur": 1, "mel": [1, 0], "bass": [6, 0], "line": 3, "note": 1, "pas": 0}, {"beat": 26.0, "dur": 1, "mel": [1, 4], "bass": null, "line": 3, "note": 2, "pas": 0}, {"beat": 27.0, "dur": 1, "mel": [1, 0], "bass": null, "line": 3, "note": 3, "pas": 0}, {"beat": 28.0, "dur": 1, "mel": [1, 4], "bass": null, "line": 3, "note": 4, "pas": 0}, {"beat": 29.0, "dur": 3, "mel": [1, 5], "bass": [5, 0], "line": 3, "note": 5, "pas": 0}, {"beat": 32.0, "dur": 1, "mel": [3, 2], "bass": null, "line": 4, "note": 0, "pas": 0}, {"beat": 33.0, "dur": 1, "mel": [2, 0], "bass": [4, 0], "line": 4, "note": 1, "pas": 0}, {"beat": 34.0, "dur": 0.5, "mel": [2, 0], "bass": null, "line": 4, "note": 2, "pas": 0}, {"beat": 34.5, "dur": 0.5, "mel": [2, 0], "bass": null, "line": 4, "note": 3, "pas": 0}, {"beat": 35.0, "dur": 1, "mel": [2, 0], "bass": null, "line": 4, "note": 4, "pas": 0}, {"beat": 36.0, "dur": 1, "mel": [2, 0], "bass": null, "line": 4, "note": 5, "pas": 0}, {"beat": 37.0, "dur": 1, "mel": [2, 1], "bass": [5, 0], "line": 4, "note": 6, "pas": 0}, {"beat": 38.0, "dur": 0.5, "mel": [2, 1], "bass": null, "line": 4, "note": 7, "pas": 0}, {"beat": 38.5, "dur": 0.5, "mel": [2, 1], "bass": null, "line": 4, "note": 8, "pas": 0}, {"beat": 39.0, "dur": 1, "mel": [2, 1], "bass": null, "line": 4, "note": 9, "pas": 0}, {"beat": 40.0, "dur": 1, "mel": [2, 1], "bass": [6, 0], "line": 5, "note": 0, "pas": 0}, {"beat": 41.0, "dur": 1, "mel": [2, 1], "bass": null, "line": 5, "note": 1, "pas": 0}, {"beat": 42.0, "dur": 1, "mel": [2, 0], "bass": null, "line": 5, "note": 2, "pas": 0}, {"beat": 43.0, "dur": 1, "mel": [3, 2], "bass": null, "line": 5, "note": 3, "pas": 0}, {"beat": 44.0, "dur": 1, "mel": [3, 1], "bass": null, "line": 5, "note": 4, "pas": 0}, {"beat": 45.0, "dur": 1, "mel": [3, 2], "bass": [5, 0], "line": 5, "note": 5, "pas": 0}, {"beat": 46.0, "dur": 2, "mel": [3, 2], "bass": null, "line": 5, "note": 6, "pas": 0}, {"beat": 48.0, "dur": 1, "mel": [3, 2], "bass": null, "line": 6, "note": 0, "pas": 0}, {"beat": 49.0, "dur": 1, "mel": [2, 0], "bass": [4, 0], "line": 6, "note": 1, "pas": 0}, {"beat": 50.0, "dur": 0.5, "mel": [2, 0], "bass": null, "line": 6, "note": 2, "pas": 0}, {"beat": 50.5, "dur": 0.5, "mel": [2, 0], "bass": null, "line": 6, "note": 3, "pas": 0}, {"beat": 51.0, "dur": 1, "mel": [2, 0], "bass": null, "line": 6, "note": 4, "pas": 0}, {"beat": 52.0, "dur": 1, "mel": [2, 0], "bass": null, "line": 6, "note": 5, "pas": 0}, {"beat": 53.0, "dur": 1, "mel": [2, 1], "bass": [5, 0], "line": 6, "note": 6, "pas": 0}, {"beat": 54.0, "dur": 0.5, "mel": [2, 1], "bass": null, "line": 6, "note": 7, "pas": 0}, {"beat": 54.5, "dur": 0.5, "mel": [2, 1], "bass": null, "line": 6, "note": 8, "pas": 0}, {"beat": 55.0, "dur": 1, "mel": [2, 1], "bass": null, "line": 6, "note": 9, "pas": 0}, {"beat": 56.0, "dur": 1, "mel": [2, 1], "bass": [6, 0], "line": 7, "note": 0, "pas": 0}, {"beat": 57.0, "dur": 1, "mel": [2, 1], "bass": null, "line": 7, "note": 1, "pas": 0}, {"beat": 58.0, "dur": 1, "mel": [2, 0], "bass": null, "line": 7, "note": 2, "pas": 0}, {"beat": 59.0, "dur": 1, "mel": [3, 2], "bass": null, "line": 7, "note": 3, "pas": 0}, {"beat": 60.0, "dur": 1, "mel": [3, 1], "bass": null, "line": 7, "note": 4, "pas": 0}, {"beat": 61.0, "dur": 4, "mel": [3, 2], "bass": [5, 0], "line": 7, "note": 5, "pas": 0}, {"beat": 67.0, "dur": 1, "mel": [1, 5], "bass": null, "line": 8, "note": 0, "pas": 1}, {"beat": 68.0, "dur": 1, "mel": [1, 0], "bass": [5, 0], "line": 8, "note": 1, "pas": 1}, {"beat": 69.0, "dur": 1, "mel": [1, 5], "bass": null, "line": 8, "note": 2, "pas": 1}, {"beat": 70.0, "dur": 1, "mel": [1, 0], "bass": null, "line": 8, "note": 3, "pas": 1}, {"beat": 71.0, "dur": 1, "mel": [1, 5], "bass": null, "line": 8, "note": 4, "pas": 1}, {"beat": 72.0, "dur": 1, "mel": [1, 4], "bass": [6, 0], "line": 8, "note": 5, "pas": 1}, {"beat": 73.0, "dur": 2, "mel": [1, 4], "bass": null, "line": 8, "note": 6, "pas": 1}, {"beat": 75.0, "dur": 1, "mel": [1, 4], "bass": null, "line": 9, "note": 0, "pas": 1}, {"beat": 76.0, "dur": 1, "mel": [1, 0], "bass": [6, 0], "line": 9, "note": 1, "pas": 1}, {"beat": 77.0, "dur": 1, "mel": [1, 4], "bass": null, "line": 9, "note": 2, "pas": 1}, {"beat": 78.0, "dur": 1, "mel": [1, 0], "bass": null, "line": 9, "note": 3, "pas": 1}, {"beat": 79.0, "dur": 1, "mel": [1, 4], "bass": null, "line": 9, "note": 4, "pas": 1}, {"beat": 80.0, "dur": 1, "mel": [1, 5], "bass": [5, 0], "line": 9, "note": 5, "pas": 1}, {"beat": 81.0, "dur": 2, "mel": [1, 5], "bass": null, "line": 9, "note": 6, "pas": 1}, {"beat": 83.0, "dur": 1, "mel": [1, 5], "bass": null, "line": 10, "note": 0, "pas": 1}, {"beat": 84.0, "dur": 1, "mel": [1, 0], "bass": [5, 0], "line": 10, "note": 1, "pas": 1}, {"beat": 85.0, "dur": 1, "mel": [1, 5], "bass": null, "line": 10, "note": 2, "pas": 1}, {"beat": 86.0, "dur": 1, "mel": [1, 0], "bass": null, "line": 10, "note": 3, "pas": 1}, {"beat": 87.0, "dur": 1, "mel": [1, 5], "bass": null, "line": 10, "note": 4, "pas": 1}, {"beat": 88.0, "dur": 1, "mel": [1, 4], "bass": [6, 0], "line": 10, "note": 5, "pas": 1}, {"beat": 89.0, "dur": 2, "mel": [1, 4], "bass": null, "line": 10, "note": 6, "pas": 1}, {"beat": 91.0, "dur": 1, "mel": [1, 4], "bass": null, "line": 11, "note": 0, "pas": 1}, {"beat": 92.0, "dur": 1, "mel": [1, 0], "bass": [6, 0], "line": 11, "note": 1, "pas": 1}, {"beat": 93.0, "dur": 1, "mel": [1, 4], "bass": null, "line": 11, "note": 2, "pas": 1}, {"beat": 94.0, "dur": 1, "mel": [1, 0], "bass": null, "line": 11, "note": 3, "pas": 1}, {"beat": 95.0, "dur": 1, "mel": [1, 4], "bass": null, "line": 11, "note": 4, "pas": 1}, {"beat": 96.0, "dur": 3, "mel": [1, 5], "bass": [5, 0], "line": 11, "note": 5, "pas": 1}, {"beat": 99.0, "dur": 1, "mel": [3, 2], "bass": null, "line": 12, "note": 0, "pas": 1}, {"beat": 100.0, "dur": 1, "mel": [2, 0], "bass": [4, 0], "line": 12, "note": 1, "pas": 1}, {"beat": 101.0, "dur": 0.5, "mel": [2, 0], "bass": null, "line": 12, "note": 2, "pas": 1}, {"beat": 101.5, "dur": 0.5, "mel": [2, 0], "bass": null, "line": 12, "note": 3, "pas": 1}, {"beat": 102.0, "dur": 1, "mel": [2, 0], "bass": null, "line": 12, "note": 4, "pas": 1}, {"beat": 103.0, "dur": 1, "mel": [2, 0], "bass": null, "line": 12, "note": 5, "pas": 1}, {"beat": 104.0, "dur": 1, "mel": [2, 1], "bass": [5, 0], "line": 12, "note": 6, "pas": 1}, {"beat": 105.0, "dur": 0.5, "mel": [2, 1], "bass": null, "line": 12, "note": 7, "pas": 1}, {"beat": 105.5, "dur": 0.5, "mel": [2, 1], "bass": null, "line": 12, "note": 8, "pas": 1}, {"beat": 106.0, "dur": 1, "mel": [2, 1], "bass": null, "line": 12, "note": 9, "pas": 1}, {"beat": 107.0, "dur": 1, "mel": [2, 1], "bass": [6, 0], "line": 13, "note": 0, "pas": 1}, {"beat": 108.0, "dur": 1, "mel": [2, 1], "bass": null, "line": 13, "note": 1, "pas": 1}, {"beat": 109.0, "dur": 1, "mel": [2, 0], "bass": null, "line": 13, "note": 2, "pas": 1}, {"beat": 110.0, "dur": 1, "mel": [3, 2], "bass": null, "line": 13, "note": 3, "pas": 1}, {"beat": 111.0, "dur": 1, "mel": [3, 1], "bass": null, "line": 13, "note": 4, "pas": 1}, {"beat": 112.0, "dur": 1, "mel": [3, 2], "bass": [5, 0], "line": 13, "note": 5, "pas": 1}, {"beat": 113.0, "dur": 2, "mel": [3, 2], "bass": null, "line": 13, "note": 6, "pas": 1}, {"beat": 115.0, "dur": 1, "mel": [3, 2], "bass": null, "line": 14, "note": 0, "pas": 1}, {"beat": 116.0, "dur": 1, "mel": [2, 0], "bass": [4, 0], "line": 14, "note": 1, "pas": 1}, {"beat": 117.0, "dur": 0.5, "mel": [2, 0], "bass": null, "line": 14, "note": 2, "pas": 1}, {"beat": 117.5, "dur": 0.5, "mel": [2, 0], "bass": null, "line": 14, "note": 3, "pas": 1}, {"beat": 118.0, "dur": 1, "mel": [2, 0], "bass": null, "line": 14, "note": 4, "pas": 1}, {"beat": 119.0, "dur": 1, "mel": [2, 0], "bass": null, "line": 14, "note": 5, "pas": 1}, {"beat": 120.0, "dur": 1, "mel": [2, 1], "bass": [5, 0], "line": 14, "note": 6, "pas": 1}, {"beat": 121.0, "dur": 0.5, "mel": [2, 1], "bass": null, "line": 14, "note": 7, "pas": 1}, {"beat": 121.5, "dur": 0.5, "mel": [2, 1], "bass": null, "line": 14, "note": 8, "pas": 1}, {"beat": 122.0, "dur": 1, "mel": [2, 1], "bass": null, "line": 14, "note": 9, "pas": 1}, {"beat": 123.0, "dur": 1, "mel": [2, 1], "bass": [6, 0], "line": 15, "note": 0, "pas": 1}, {"beat": 124.0, "dur": 1, "mel": [2, 1], "bass": null, "line": 15, "note": 1, "pas": 1}, {"beat": 125.0, "dur": 1, "mel": [2, 0], "bass": null, "line": 15, "note": 2, "pas": 1}, {"beat": 126.0, "dur": 1, "mel": [3, 2], "bass": null, "line": 15, "note": 3, "pas": 1}, {"beat": 127.0, "dur": 1, "mel": [3, 1], "bass": null, "line": 15, "note": 4, "pas": 1}, {"beat": 128.0, "dur": 4, "mel": [3, 2], "bass": [5, 0], "line": 15, "note": 5, "pas": 1}], "lines": [{"start": 0.0, "end": 8.0, "ru": "В траве сидел кузнечик,", "tr": "Çimende bir çekirge,", "rus": [[[0, 1], [2, 5]], [[5, 7]], [[8, 10]], [[10, 13]], [[14, 17]], [[17, 19]], [[19, 22]]], "trs": [[[0, 2]], [[2, 5]], [[5, 7]], [[8, 11]], [[12, 14]], [[14, 17]], [[17, 19]]], "pas": 0, "idx": 0}, {"start": 8.0, "end": 16.0, "ru": "В траве сидел кузнечик,", "tr": "Çimende bir çekirge,", "rus": [[[0, 1], [2, 5]], [[5, 7]], [[8, 10]], [[10, 13]], [[14, 17]], [[17, 19]], [[19, 22]]], "trs": [[[0, 2]], [[2, 5]], [[5, 7]], [[8, 11]], [[12, 14]], [[14, 17]], [[17, 19]]], "pas": 0, "idx": 1}, {"start": 16.0, "end": 24.0, "ru": "Совсем как огуречик,", "tr": "Tıpkı bir salatalık,", "rus": [[[0, 3]], [[3, 6]], [[7, 10]], [[11, 12]], [[12, 14]], [[14, 16]], [[16, 19]]], "trs": [[[0, 3]], [[3, 5]], [[6, 9]], [[10, 12]], [[12, 14]], [[14, 16]], [[16, 19]]], "pas": 0, "idx": 2}, {"start": 24.0, "end": 32.0, "ru": "Зелёненький он был.", "tr": "Yemyeşildi rengi.", "rus": [[[0, 2]], [[2, 4]], [[4, 8]], [[8, 11]], [[12, 14]], [[15, 18]]], "trs": [[[0, 3]], [[3, 5]], [[5, 8]], [[8, 10]], [[11, 14]], [[14, 16]]], "pas": 0, "idx": 3}, {"start": 32.0, "end": 40.0, "ru": "Представьте себе, представьте себе,", "tr": "Düşünün hele, düşünün hele,", "rus": [[[0, 4]], [[4, 9]], [[9, 11]], [[12, 14]], [[14, 16]], [[18, 22]], [[22, 27]], [[27, 29]], [[30, 32]], [[32, 34]]], "trs": [[[0, 2]], [[2, 4]], [[4, 7]], [[8, 10]], [[10, 12]], [[14, 16]], [[16, 18]], [[18, 21]], [[22, 24]], [[24, 26]]], "pas": 0, "idx": 4}, {"start": 40.0, "end": 48.0, "ru": "Совсем как огуречик.", "tr": "Tıpkı bir salatalık.", "rus": [[[0, 3]], [[3, 6]], [[7, 10]], [[11, 12]], [[12, 14]], [[14, 16]], [[16, 19]]], "trs": [[[0, 3]], [[3, 5]], [[6, 9]], [[10, 12]], [[12, 14]], [[14, 16]], [[16, 19]]], "pas": 0, "idx": 5}, {"start": 48.0, "end": 56.0, "ru": "Представьте себе, представьте себе,", "tr": "Düşünün hele, düşünün hele,", "rus": [[[0, 4]], [[4, 9]], [[9, 11]], [[12, 14]], [[14, 16]], [[18, 22]], [[22, 27]], [[27, 29]], [[30, 32]], [[32, 34]]], "trs": [[[0, 2]], [[2, 4]], [[4, 7]], [[8, 10]], [[10, 12]], [[14, 16]], [[16, 18]], [[18, 21]], [[22, 24]], [[24, 26]]], "pas": 0, "idx": 6}, {"start": 56.0, "end": 65.0, "ru": "Зелёненький он был.", "tr": "Yemyeşildi rengi.", "rus": [[[0, 2]], [[2, 4]], [[4, 8]], [[8, 11]], [[12, 14]], [[15, 18]]], "trs": [[[0, 3]], [[3, 5]], [[5, 8]], [[8, 10]], [[11, 14]], [[14, 16]]], "pas": 0, "idx": 7}, {"start": 67.0, "end": 75.0, "ru": "Он ел одну лишь травку,", "tr": "Sadece ot yerdi o,", "rus": [[[0, 2]], [[3, 5]], [[6, 8]], [[8, 10]], [[11, 15]], [[16, 20]], [[20, 22]]], "trs": [[[0, 2]], [[2, 4]], [[4, 6]], [[7, 9]], [[10, 13]], [[13, 15]], [[16, 17]]], "pas": 1, "idx": 0}, {"start": 75.0, "end": 83.0, "ru": "Он ел одну лишь травку,", "tr": "Sadece ot yerdi o,", "rus": [[[0, 2]], [[3, 5]], [[6, 8]], [[8, 10]], [[11, 15]], [[16, 20]], [[20, 22]]], "trs": [[[0, 2]], [[2, 4]], [[4, 6]], [[7, 9]], [[10, 13]], [[13, 15]], [[16, 17]]], "pas": 1, "idx": 1}, {"start": 83.0, "end": 91.0, "ru": "Не трогал и козявку", "tr": "Böceğe dokunmazdı,", "rus": [[[0, 2]], [[3, 6]], [[6, 9]], [[10, 11]], [[12, 14]], [[14, 17]], [[17, 19]]], "trs": [[[0, 2]], [[2, 4]], [[4, 6]], [[7, 9]], [[9, 12]], [[12, 15]], [[15, 17]]], "pas": 1, "idx": 2}, {"start": 91.0, "end": 99.0, "ru": "И с мухами дружил.", "tr": "Sineklerle dosttu.", "rus": [[[0, 1], [2, 3]], [[4, 6]], [[6, 8]], [[8, 10]], [[11, 14]], [[14, 17]]], "trs": [[[0, 2]], [[2, 5]], [[5, 8]], [[8, 10]], [[11, 15]], [[15, 17]]], "pas": 1, "idx": 3}, {"start": 99.0, "end": 107.0, "ru": "Представьте себе, представьте себе,", "tr": "Düşünün hele, düşünün hele,", "rus": [[[0, 4]], [[4, 9]], [[9, 11]], [[12, 14]], [[14, 16]], [[18, 22]], [[22, 27]], [[27, 29]], [[30, 32]], [[32, 34]]], "trs": [[[0, 2]], [[2, 4]], [[4, 7]], [[8, 10]], [[10, 12]], [[14, 16]], [[16, 18]], [[18, 21]], [[22, 24]], [[24, 26]]], "pas": 1, "idx": 4}, {"start": 107.0, "end": 115.0, "ru": "Не трогал и козявку.", "tr": "Böceğe dokunmazdı.", "rus": [[[0, 2]], [[3, 6]], [[6, 9]], [[10, 11]], [[12, 14]], [[14, 17]], [[17, 19]]], "trs": [[[0, 2]], [[2, 4]], [[4, 6]], [[7, 9]], [[9, 12]], [[12, 15]], [[15, 17]]], "pas": 1, "idx": 5}, {"start": 115.0, "end": 123.0, "ru": "Представьте себе, представьте себе,", "tr": "Düşünün hele, düşünün hele,", "rus": [[[0, 4]], [[4, 9]], [[9, 11]], [[12, 14]], [[14, 16]], [[18, 22]], [[22, 27]], [[27, 29]], [[30, 32]], [[32, 34]]], "trs": [[[0, 2]], [[2, 4]], [[4, 7]], [[8, 10]], [[10, 12]], [[14, 16]], [[16, 18]], [[18, 21]], [[22, 24]], [[24, 26]]], "pas": 1, "idx": 6}, {"start": 123.0, "end": 132.0, "ru": "И с мухами дружил.", "tr": "Sineklerle dosttu.", "rus": [[[0, 1], [2, 3]], [[4, 6]], [[6, 8]], [[8, 10]], [[11, 14]], [[14, 17]]], "trs": [[[0, 2]], [[2, 5]], [[5, 8]], [[8, 10]], [[11, 15]], [[15, 17]]], "pas": 1, "idx": 7}], "beat": 0.625, "countin": 2.0, "total_beats": 132.0, "length": 87.5};
+
+function notesForMode(mode) {
+  const events = mode === "pass1" ? SONG.events.filter((e) => e.pas === 0) : SONG.events;
+  return events.map((e) => ({
+    string: e.mel[0],
+    fret: e.mel[1],
+    bass: e.bass ? { string: e.bass[0], fret: e.bass[1] } : null,
+    line: e.line,
+    syllable: e.note,
+    beat: e.beat,
+    dur: e.dur,
+  }));
+}
+
+
+function pitchClassOf(stringNumber, fret) {
+  const open = [64, 59, 55, 50, 45, 40];
+  return (open[stringNumber - 1] + fret) % 12;
+}
+
+function freqOf(stringNumber, fret) {
+  const open = [64, 59, 55, 50, 45, 40];
+  const midi = open[stringNumber - 1] + fret;
+  return 440 * 2 ** ((midi - 69) / 12);
+}
+
+function centsToClass(freq, pitchClass) {
+  if (!freq || freq <= 0) return 999;
+  const midi = 69 + 12 * Math.log2(freq / 440);
+  let delta = midi - pitchClass;
+  delta = ((delta % 12) + 12) % 12;
+  if (delta > 6) delta -= 12;
+  return delta * 100;
+}
+
+function noteNameRu(pitchClass) {
+  return ["до", "до-диез", "ре", "ре-диез", "ми", "фа", "фа-диез", "соль", "соль-диез", "ля", "ля-диез", "си"][((pitchClass % 12) + 12) % 12];
+}
+
+function downsample2(x) {
+  const n = x.length >> 1;
+  const y = new Float32Array(n);
+  for (let i = 0; i < n; i++) y[i] = (x[i * 2] + x[i * 2 + 1]) * 0.5;
+  return y;
+}
+
+/** YIN fundamental. Returns {freq, cm} or {freq:null, cm:1}. */
+function yinPitch(samples, sampleRate) {
+  const x = samples.length >= 1024 ? downsample2(samples) : samples;
+  const sr = samples.length >= 1024 ? sampleRate / 2 : sampleRate;
+  const n = x.length;
+  const tauMin = Math.max(2, Math.floor(sr / 1100));
+  const tauMax = Math.min(Math.floor(sr / 75), (n >> 1) - 2);
+  if (tauMax <= tauMin + 2) return { freq: null, cm: 1 };
+  const d = new Float32Array(tauMax + 1);
+  for (let tau = 1; tau <= tauMax; tau++) {
+    let sum = 0;
+    const limit = n - tau;
+    for (let i = 0; i < limit; i++) {
+      const delta = x[i] - x[i + tau];
+      sum += delta * delta;
+    }
+    d[tau] = sum;
+  }
+  const cm = new Float32Array(tauMax + 1);
+  cm[0] = 1;
+  let run = 0;
+  for (let tau = 1; tau <= tauMax; tau++) {
+    run += d[tau];
+    cm[tau] = run > 0 ? (d[tau] * tau) / run : 1;
+  }
+  let found = -1;
+  for (let tau = tauMin; tau <= tauMax; tau++) {
+    if (cm[tau] < 0.15) {
+      while (tau + 1 <= tauMax && cm[tau + 1] < cm[tau]) tau++;
+      found = tau;
+      break;
+    }
+  }
+  if (found < 0) return { freq: null, cm: 1 };
+  const x0 = cm[found - 1];
+  const x1 = cm[found];
+  const x2 = cm[found + 1];
+  const denom = 2 * x1 - x2 - x0;
+  const better = denom !== 0 ? found + (x2 - x0) / (2 * denom) : found;
+  return { freq: sr / better, cm: x1 };
+}
+
+function fftMag(reIn) {
+  const n = reIn.length;
+  const re = Float64Array.from(reIn);
+  const im = new Float64Array(n);
+  for (let i = 1, j = 0; i < n; i++) {
+    let bit = n >> 1;
+    for (; j & bit; bit >>= 1) j ^= bit;
+    j ^= bit;
+    if (i < j) {
+      const tr = re[i];
+      re[i] = re[j];
+      re[j] = tr;
+    }
+  }
+  for (let len = 2; len <= n; len <<= 1) {
+    const ang = (-2 * Math.PI) / len;
+    const wlenRe = Math.cos(ang);
+    const wlenIm = Math.sin(ang);
+    for (let i = 0; i < n; i += len) {
+      let wRe = 1;
+      let wIm = 0;
+      const half = len >> 1;
+      for (let j = 0; j < half; j++) {
+        const uRe = re[i + j];
+        const uIm = im[i + j];
+        const vRe = re[i + j + half] * wRe - im[i + j + half] * wIm;
+        const vIm = re[i + j + half] * wIm + im[i + j + half] * wRe;
+        re[i + j] = uRe + vRe;
+        im[i + j] = uIm + vIm;
+        re[i + j + half] = uRe - vRe;
+        im[i + j + half] = uIm - vIm;
+        const nw = wRe * wlenRe - wIm * wlenIm;
+        wIm = wRe * wlenIm + wIm * wlenRe;
+        wRe = nw;
+      }
+    }
+  }
+  const mag = new Float64Array(n >> 1);
+  for (let i = 0; i < mag.length; i++) mag[i] = Math.hypot(re[i], im[i]);
+  return mag;
+}
+
+function nextPow2(n) {
+  let p = 1;
+  while (p < n) p <<= 1;
+  return p;
+}
+
+/** Dominant spectral peaks. Melody partials are weighted a little above the bass. */
+function spectralPeaks(samples, sampleRate) {
+  const n = nextPow2(Math.min(samples.length, 4096));
+  const win = new Float32Array(n);
+  const use = Math.min(samples.length, n);
+  for (let i = 0; i < use; i++) {
+    const w = 0.5 - 0.5 * Math.cos((2 * Math.PI * i) / (use - 1));
+    win[i] = samples[i] * w;
+  }
+  const mag = fftMag(win);
+  const peaks = [];
+  let maxW = 0;
+  for (let i = 2; i < mag.length - 2; i++) {
+    const f = (i * sampleRate) / n;
+    if (f < 85 || f > 1600) continue;
+    const weight = Math.min(2.2, Math.sqrt(f / 180));
+    const m = mag[i] * weight;
+    if (m > maxW) maxW = m;
+    if (mag[i] > mag[i - 1] && mag[i] >= mag[i + 1]) {
+      const a = mag[i - 1];
+      const b = mag[i];
+      const c = mag[i + 1];
+      const denom = a - 2 * b + c;
+      const shift = denom !== 0 ? (0.5 * (a - c)) / denom : 0;
+      peaks.push({ freq: ((i + shift) * sampleRate) / n, mag: m });
+    }
+  }
+  peaks.sort((a, b) => b.mag - a.mag);
+  return { peaks, maxW };
+}
+
+function frameRms(samples) {
+  let s = 0;
+  for (let i = 0; i < samples.length; i++) s += samples[i] * samples[i];
+  return Math.sqrt(s / samples.length);
+}
+
+/**
+ * Does this frame contain the expected pitch class, within ±60 cents
+ * of the tuning offset, in any octave?
+ */
+function frameMatches(samples, sampleRate, pitchClass, offsetCents) {
+  const rms = frameRms(samples);
+  const yin = yinPitch(samples, sampleRate);
+  let yinMatch = null;
+  if (yin.freq && yin.cm < 0.18) {
+    const raw = centsToClass(yin.freq, pitchClass);
+    if (Math.abs(raw - offsetCents) <= 60) yinMatch = { via: "yin", freq: yin.freq, raw, cm: yin.cm };
+  }
+  const spec = spectralPeaks(samples, sampleRate);
+  let peakMatch = null;
+  if (spec.maxW > 0) {
+    for (const p of spec.peaks) {
+      if (p.mag < 0.4 * spec.maxW) break;
+      const raw = centsToClass(p.freq, pitchClass);
+      if (Math.abs(raw - offsetCents) <= 60 && (!peakMatch || p.mag > peakMatch.mag)) {
+        peakMatch = { via: "peak", freq: p.freq, raw, mag: p.mag };
+      }
+    }
+  }
+  const top = spec.peaks[0];
+  const heardFreq = yin.freq && yin.cm < 0.2 ? yin.freq : top && top.mag > 0.55 * spec.maxW ? top.freq : null;
+  return {
+    rms,
+    match: !!(yinMatch || peakMatch),
+    raw: (yinMatch || peakMatch)?.raw ?? null,
+    freq: (yinMatch || peakMatch)?.freq ?? null,
+    heardFreq,
+    yin,
+  };
+}
+
+function createSession(notes) {
+  return {
+    notes: notes.map((n) => ({
+      string: n.string,
+      fret: n.fret,
+      pc: pitchClassOf(n.string, n.fret),
+      bass: n.bass || null,
+      line: n.line,
+      syllable: n.syllable,
+    })),
+    index: 0,
+    results: [], // "first" | "hit" | "skip"
+    wrongOnThis: false,
+    wrongRun: 0,
+    wrongFreq: null,
+    lastPc: null,
+    finished: false,
+    hint: false,
+    waitSince: 0,
+    lastAcceptTime: -10,
+    onsetAt: -10,
+    onsetThresh: 0.02,
+    prevRms: 0,
+    noise: 0.004,
+    offset: 0,
+    offsetSamples: [],
+    level: 0,
+    heardFreq: null,
+    heardPc: null,
+    gate: 0.012,
+  };
+}
+
+function learnOffset(session, raw) {
+  if (raw == null || Math.abs(raw) > 70) return;
+  session.offsetSamples.push(raw);
+  if (session.offsetSamples.length >= 3) {
+    const arr = session.offsetSamples.slice(-8).sort((a, b) => a - b);
+    const med = arr[arr.length >> 1];
+    session.offset = Math.max(-35, Math.min(35, med));
+  }
+}
+
+function accept(session, time, kind) {
+  session.results.push(kind);
+  session.lastPc = session.notes[session.index].pc;
+  learnOffset(session, session._pendingRaw);
+  session.lastAcceptTime = time;
+  session.onsetAt = -10;
+  session.wrongOnThis = false;
+  session.wrongRun = 0;
+  session.wrongFreq = null;
+  session._stable = 0;
+  session.hint = false;
+  session.index += 1;
+  session.waitSince = time;
+  if (session.index >= session.notes.length) session.finished = true;
+}
+
+function skipNote(session, time) {
+  if (session.finished || !session.hint) return false;
+  session._pendingRaw = null;
+  accept(session, time, "skip");
+  return true;
+}
+
+function scoreSession(session) {
+  const total = session.notes.length;
+  const firstTry = session.results.filter((r) => r === "first").length;
+  const played = session.results.filter((r) => r === "first" || r === "hit").length;
+  const skipped = session.results.filter((r) => r === "skip").length;
+  const finished = session.finished || session.results.length >= total;
+  const rate = total ? firstTry / total : 0;
+  let stars;
+  if (finished && rate >= 0.8) stars = 5;
+  else if (finished && rate >= 0.6) stars = 4;
+  else if (finished) stars = 3;
+  else {
+    const credit = total ? (played + skipped * 0.5) / total : 0;
+    stars = credit >= 0.35 ? 2 : 1;
+  }
+  return { stars, firstTry, total, skipped, played, finished, rate };
+}
+
+/**
+ * Feed one analysis window. `time` is seconds from the start of this take.
+ * Returns {accepted:boolean}.
+ */
+function processFrame(session, frame, sampleRate, time) {
+  if (session.finished) return { accepted: false };
+  if (session._stable == null) session._stable = 0;
+  const rms = frameRms(frame);
+  session.level = session.level * 0.6 + Math.min(1, rms / 0.12) * 0.4;
+  if (rms < session.noise * 2) session.noise += (rms - session.noise) * 0.08;
+  session.gate = Math.max(0.01, session.noise * 4);
+
+  // Onset: short-window energy against a decaying threshold. One pluck, one onset.
+  const shortN = Math.min(frame.length, Math.max(256, Math.round(sampleRate * 0.02)));
+  let se = 0;
+  const start = frame.length - shortN;
+  for (let i = start; i < frame.length; i++) se += frame[i] * frame[i];
+  const short = Math.sqrt(se / shortN);
+  let onset = false;
+  if (short > session.gate && short > session.onsetThresh && time - session.onsetAt > 0.15) {
+    onset = true;
+    session.onsetAt = time;
+    session.onsetThresh = short * 1.35;
+    session._stable = 0;
+    session.wrongRun = 0;
+  } else {
+    session.onsetThresh = Math.max(session.gate, session.onsetThresh * 0.96);
+  }
+  session.prevRms = rms;
+
+  const note = session.notes[session.index];
+  if (!note) {
+    session.finished = true;
+    return { accepted: false };
+  }
+  if (time - session.waitSince >= 8) session.hint = true;
+
+  const heard = frameMatches(frame, sampleRate, note.pc, session.offset);
+  const audible = rms > session.gate;
+  session.heardFreq = audible ? heard.heardFreq : null;
+  session.heardPc = session.heardFreq ? ((Math.round(69 + 12 * Math.log2(session.heardFreq / 440)) % 12) + 12) % 12 : null;
+
+  const armed = session.onsetAt > session.lastAcceptTime;
+  if (audible && heard.match && armed) {
+    session._stable += 1;
+    session._pendingRaw = heard.raw;
+    session.wrongRun = 0;
+  } else {
+    session._stable = 0;
+    const sinceOnset = time - session.onsetAt;
+    if (armed && audible && sinceOnset > 0.12 && heard.heardFreq && !heard.match && heard.yin.cm < 0.12) {
+      const heardPc = ((Math.round(69 + 12 * Math.log2(heard.heardFreq / 440)) % 12) + 12) % 12;
+      const leftover = session.lastPc != null && heardPc === session.lastPc;
+      const gap = Math.abs(centsToClass(heard.heardFreq, note.pc) - session.offset);
+      if (!leftover && gap > 80) {
+        if (session.wrongFreq && Math.abs(12 * Math.log2(heard.heardFreq / session.wrongFreq)) < 0.4) {
+          session.wrongRun += 1;
+        } else {
+          session.wrongFreq = heard.heardFreq;
+          session.wrongRun = 1;
+        }
+        if (session.wrongRun >= 5) session.wrongOnThis = true;
+      }
+    }
+  }
+
+  if (armed && session._stable >= 3 && time - session.lastAcceptTime > 0.16) {
+    const kind = session.wrongOnThis ? "hit" : "first";
+    accept(session, time, kind);
+    return { accepted: true };
+  }
+  return { accepted: false };
+}
+
+
+globalThis.Kuznechik = {
+  createSession,
+  processFrame,
+  skipNote,
+  scoreSession,
+  freqOf,
+  pitchClassOf,
+  centsToClass,
+  yinPitch,
+  frameMatches,
+  noteNameRu,
+  SONG,
+  notesForMode,
+};
+
+</script>
+<script>
+(function () {
+  const K = globalThis.Kuznechik;
+  const DEMO = new URLSearchParams(location.search).get("demo") === "1";
+  const STORAGE_KEY = "kuznechik-best-v1";
+  const STRING_LABELS = { ru: ["тонкая ми", "си", "соль", "ре", "ля", "толстая ми"], tr: ["ince mi", "si", "sol", "re", "la", "kalın mi"] };
+  const STRING_NAMES = ["e", "B", "G", "D", "A", "E"];
+  const MSGS = {
+    5: ["Какой ты молодец!", "Aferin sana, harika!"],
+    4: ["Очень хорошо получилось!", "Çok güzel çaldın!"],
+    3: ["Ты доиграл до конца — кузнечик рад!", "Sonuna kadar çaldın, çekirge sevindi!"],
+    2: ["Хорошее начало, давай ещё!", "Güzel başlangıç, bir daha!"],
+    1: ["Ты попробовал — это уже победа!", "Denemen bile bir zafer!"],
+  };
+
+  let mode = "pass1";
+  let audioCtx = null;
+  let micStream = null;
+  let analyser = null;
+  let frameBuf = null;
+  let session = null;
+  let practiceNotes = [];
+  let practiceStart = 0;
+  let rafId = 0;
+  let detecting = false;
+  let previewPlaying = false;
+  let previewStop = null;
+  let demoTimer = 0;
+  let wakeLock = null;
+  let elapsedEnd = 0;
+
+  const $ = (id) => document.getElementById(id);
+  const screens = { start: $("screen-start"), mic: $("screen-mic"), practice: $("screen-practice"), end: $("screen-end") };
+
+  function show(name) {
+    Object.values(screens).forEach((s) => s.classList.remove("active"));
+    screens[name].classList.add("active");
+  }
+
+  function sectionLabel(line) {
+    if (line <= 3) return "Куплет 1 · Kıta 1";
+    if (line <= 7) return "Припев · Nakarat";
+    if (line <= 11) return "Куплет 2 · Kıta 2";
+    return "Припев · Nakarat";
+  }
+
+  function loadBest() {
+    try {
+      return JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+    } catch {
+      return null;
+    }
+  }
+
+  function formatBest(b) {
+    if (!b) return "";
+    const pct = Math.round((b.firstTry / b.total) * 100);
+    return `Лучшее: ${"★".repeat(b.stars)}${"☆".repeat(5 - b.stars)} (${pct}% с первого раза)`;
+  }
+
+  function updateBestStart() {
+    const b = loadBest();
+    const el = $("best-start");
+    if (b && b.stars) {
+      el.textContent = formatBest(b);
+      el.hidden = false;
+    } else el.hidden = true;
+  }
+
+  function saveBest(score) {
+    if (DEMO) return;
+    const prev = loadBest();
+    const rate = score.total ? score.firstTry / score.total : 0;
+    const better =
+      !prev ||
+      score.stars > prev.stars ||
+      (score.stars === prev.stars && rate > (prev.firstTry / prev.total || 0));
+    if (better) {
+      localStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify({
+          stars: score.stars,
+          firstTry: score.firstTry,
+          total: score.total,
+          mode,
+        }),
+      );
+    }
+  }
+
+  function formatTime(sec) {
+    sec = Math.round(sec);
+    if (sec < 60) return `${sec} сек`;
+    const m = Math.floor(sec / 60);
+    const s = sec % 60;
+    return `${m}:${String(s).padStart(2, "0")}`;
+  }
+
+  document.querySelectorAll(".mode-card").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".mode-card").forEach((c) => c.classList.remove("selected"));
+      btn.classList.add("selected");
+      mode = btn.dataset.mode;
+    });
+  });
+
+  async function ensureAudio() {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!audioCtx) audioCtx = new AC();
+    if (audioCtx.state === "suspended") await audioCtx.resume();
+    return audioCtx;
+  }
+
+  function karplusPluck(freq, dur, amp, ctx) {
+    const sr = ctx.sampleRate;
+    const n = Math.max(2, Math.round(sr / freq));
+    const len = Math.ceil(dur * sr);
+    const buf = ctx.createBuffer(1, len, sr);
+    const ch = buf.getChannelData(0);
+    for (let i = 0; i < n; i++) ch[i] = (Math.random() * 2 - 1) * amp;
+    for (let i = n; i < len; i++) {
+      ch[i] = 0.996 * 0.5 * (ch[i - n] + ch[i - n + 1]);
+    }
+    return buf;
+  }
+
+  function playBuffer(buf, when = 0) {
+    const src = audioCtx.createBufferSource();
+    src.buffer = buf;
+    src.connect(audioCtx.destination);
+    src.start(when);
+    return src;
+  }
+
+  function playMelody(notes, beatSec) {
+    return new Promise((resolve) => {
+      const ctx = audioCtx;
+      const tempo = beatSec * 1.05;
+      let t = ctx.currentTime + 0.05;
+      const sources = [];
+      for (const n of notes) {
+        const f = K.freqOf(n.string, n.fret);
+        const d = (n.dur || 1) * tempo * 0.85;
+        sources.push(playBuffer(karplusPluck(f, d, 0.35, ctx), t));
+        if (n.bass) {
+          const fb = K.freqOf(n.bass.string, n.bass.fret);
+          sources.push(playBuffer(karplusPluck(fb, d * 1.1, 0.25, ctx), t));
+        }
+        t += tempo * (n.dur || 1);
+      }
+      const end = t + 0.1;
+      const check = () => {
+        if (ctx.currentTime >= end) resolve();
+        else requestAnimationFrame(check);
+      };
+      check();
+      previewStop = () => {
+        sources.forEach((s) => {
+          try {
+            s.stop();
+          } catch (_) {}
+        });
+        resolve();
+      };
+    });
+  }
+
+  async function togglePreview(notes) {
+    await ensureAudio();
+    if (previewPlaying) {
+      previewPlaying = false;
+      if (previewStop) previewStop();
+      previewStop = null;
+      return;
+    }
+    previewPlaying = true;
+    await playMelody(notes, K.SONG.beat);
+    previewPlaying = false;
+    previewStop = null;
+  }
+
+  $("btn-listen-start").addEventListener("click", () => {
+    const notes = K.notesForMode(mode);
+    togglePreview(notes);
+  });
+
+  async function requestMic() {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        audio: {
+          echoCancellation: { ideal: false },
+          noiseSuppression: { ideal: false },
+          autoGainControl: { ideal: false },
+        },
+        video: false,
+      });
+      return stream;
+    } catch {
+      return null;
+    }
+  }
+
+  async function setupAnalyser(stream) {
+    await ensureAudio();
+    if (micStream && micStream !== stream) micStream.getTracks().forEach((t) => t.stop());
+    micStream = stream;
+    const src = audioCtx.createMediaStreamSource(stream);
+    analyser = audioCtx.createAnalyser();
+    analyser.fftSize = 4096;
+    analyser.smoothingTimeConstant = 0;
+    src.connect(analyser);
+    frameBuf = new Float32Array(analyser.fftSize);
+  }
+
+  function stopMic() {
+    if (micStream) {
+      micStream.getTracks().forEach((t) => t.stop());
+      micStream = null;
+    }
+    analyser = null;
+  }
+
+  async function requestWakeLock() {
+    try {
+      if ("wakeLock" in navigator) wakeLock = await navigator.wakeLock.request("screen");
+    } catch (_) {}
+  }
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible" && screens.practice.classList.contains("active")) {
+      requestWakeLock();
+    }
+  });
+
+  function buildSyllableHtml(text, spans, highlight) {
+    if (!spans || !spans.length) return escapeHtml(text);
+    const parts = [];
+    let pos = 0;
+    const sorted = [...spans].sort((a, b) => a[0] - b[0]);
+    for (const [a, b] of sorted) {
+      if (pos < a) parts.push(escapeHtml(text.slice(pos, a)));
+      const chunk = text.slice(a, b);
+      if (highlight) parts.push(`<span class="syl-hi">${escapeHtml(chunk)}</span>`);
+      else parts.push(escapeHtml(chunk));
+      pos = b;
+    }
+    if (pos < text.length) parts.push(escapeHtml(text.slice(pos)));
+    return parts.join("");
+  }
+
+  function escapeHtml(s) {
+    return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  }
+
+  function renderLyrics(note) {
+    if (!note) return;
+    const line = K.SONG.lines[note.line];
+    const ru = buildSyllableHtml(line.ru, line.rus[note.syllable], true);
+    const tr = buildSyllableHtml(line.tr, line.trs[note.syllable], true);
+    $("lyrics").innerHTML = `<p class="lyric-ru">${ru}</p><p class="lyric-tr">${tr}</p>`;
+    $("section-label").textContent = sectionLabel(note.line);
+  }
+
+  function renderStaff() {
+    const idx = session.index;
+    const total = practiceNotes.length;
+    const from = Math.max(0, idx - 2);
+    const to = Math.min(total, idx + 6);
+    const cols = to - from;
+    const w = Math.max(320, cols * 52 + 60);
+    const h = 180;
+    const padL = 28;
+    const padT = 22;
+    const rowH = (h - padT * 2) / 5;
+    const playX = padL + (idx - from + 0.55) * 52;
+
+    let svg = `<svg class="staff" viewBox="0 0 ${w} ${h}" xmlns="http://www.w3.org/2000/svg">`;
+    for (let s = 0; s < 6; s++) {
+      const y = padT + s * rowH;
+      svg += `<text class="str-label" x="4" y="${y + 4}">${STRING_NAMES[s]}</text>`;
+      svg += `<line class="staff-line" x1="${padL}" y1="${y}" x2="${w - 8}" y2="${y}"/>`;
+    }
+    if (idx < total) {
+      svg += `<line class="playhead" x1="${playX}" y1="${padT - 4}" x2="${playX}" y2="${h - padT + 4}"/>`;
+    }
+    for (let i = from; i < to; i++) {
+      const n = practiceNotes[i];
+      const x = padL + (i - from + 0.5) * 52;
+      const melY = padT + (n.string - 1) * rowH;
+      let melClass = "note-num note-mel";
+      if (i < idx) melClass += " done";
+      if (i === idx) {
+        svg += `<circle class="note-cur-circle" cx="${x}" cy="${melY}" r="18"/>`;
+      }
+      svg += `<text class="${melClass}" x="${x}" y="${melY}">${n.fret}</text>`;
+      if (n.bass) {
+        const bY = padT + (n.bass.string - 1) * rowH;
+        svg += `<text class="note-num note-bass" x="${x}" y="${bY}">${n.bass.fret}</text>`;
+      }
+    }
+    svg += "</svg>";
+    $("staff-wrap").innerHTML = svg;
+  }
+
+  function renderHint(note) {
+    const box = $("hint-box");
+    if (!session.hint || session.finished) {
+      box.hidden = true;
+      return;
+    }
+    const si = note.string - 1;
+    const ruS = STRING_LABELS.ru[si];
+    const trS = STRING_LABELS.tr[si];
+    let fretText =
+      note.fret === 0
+        ? `<p>Не нажимай лад — просто щипни <strong>${ruS}</strong>.</p><p class="subtitle-tr">Perdeye basma — sadece <strong>${trS}</strong> teli çek.</p>`
+        : `<p>Сыграй <strong>${ruS}</strong>, лад <strong>${note.fret}</strong>.</p><p class="subtitle-tr"><strong>${trS}</strong> tel, <strong>${note.fret}</strong>. perde.</p>`;
+    let sketch = `<svg class="hint-sketch" viewBox="0 0 120 100" xmlns="http://www.w3.org/2000/svg">`;
+    for (let s = 0; s < 6; s++) {
+      const y = 10 + s * 14;
+      sketch += `<line x1="20" y1="${y}" x2="110" y2="${y}" stroke="#999" stroke-width="1"/>`;
+      sketch += `<text x="2" y="${y + 4}" font-size="8" fill="#888">${STRING_NAMES[s]}</text>`;
+    }
+    const hy = 10 + (note.string - 1) * 14;
+    sketch += `<circle cx="65" cy="${hy}" r="6" fill="${note.fret === 0 ? "#f0b400" : "#f0b400"}"/>`;
+    if (note.fret > 0) sketch += `<text x="65" y="${hy + 4}" text-anchor="middle" font-size="9" font-weight="bold">${note.fret}</text>`;
+    sketch += "</svg>";
+    box.innerHTML = `<p>Подсказка:</p>${fretText}${sketch}<button type="button" id="btn-skip" class="btn-primary">Пропустить</button>`;
+    box.hidden = false;
+    $("btn-skip").addEventListener("click", onSkip);
+  }
+
+  function updateProgress() {
+    const i = session.index;
+    const t = practiceNotes.length;
+    $("progress-text").textContent = `${Math.min(i + 1, t)} / ${t}`;
+    $("progress-fill").style.width = `${(i / t) * 100}%`;
+  }
+
+  function updateListenUI() {
+    $("level-fill").style.width = `${Math.min(100, (session.level || 0) * 100)}%`;
+    const st = $("listen-status");
+    if (previewPlaying || !detecting) {
+      st.textContent = "слушаю…";
+      return;
+    }
+    if (session.heardFreq && session.heardPc != null) {
+      st.textContent = `слышу ноту ${K.noteNameRu(session.heardPc)}`;
+    } else {
+      st.textContent = "слушаю…";
+    }
+  }
+
+  function synthAcceptFrame(note, sr) {
+    const freq = K.freqOf(note.string, note.fret);
+    const n = 4096;
+    const frame = new Float32Array(n);
+    const harms = [1, 0.5, 0.28, 0.16];
+    for (let i = 0; i < n; i++) {
+      const t = i / sr;
+      const env = Math.exp(-2.6 * t) * (1 - Math.exp(-t / 0.003));
+      let s = 0;
+      for (let h = 0; h < harms.length; h++) {
+        s += harms[h] * Math.sin(2 * Math.PI * freq * (h + 1) * t);
+      }
+      frame[i] = s * env * 0.42;
+    }
+    return frame;
+  }
+
+  function onSkip() {
+    const time = (performance.now() - practiceStart) / 1000;
+    K.skipNote(session, time);
+    afterNoteChange();
+  }
+
+  function afterNoteChange() {
+    if (session.finished) {
+      endPractice(false);
+      return;
+    }
+    const note = practiceNotes[session.index];
+    renderStaff();
+    renderLyrics(note);
+    updateProgress();
+    renderHint(note);
+    updateListenUI();
+  }
+
+  function listenLoop() {
+    if (!detecting || !session || session.finished) return;
+    rafId = requestAnimationFrame(listenLoop);
+    const time = (performance.now() - practiceStart) / 1000;
+    if (DEMO) return;
+
+    if (previewPlaying) return;
+
+    analyser.getFloatTimeDomainData(frameBuf);
+    const frame = frameBuf;
+    const sr = audioCtx.sampleRate;
+    const before = session.index;
+    K.processFrame(session, frame, sr, time);
+    if (session.finished) {
+      endPractice(false);
+      return;
+    }
+    if (session.index > before) afterNoteChange();
+    else {
+      const note = practiceNotes[session.index];
+      if (session.hint && $("hint-box").hidden) renderHint(note);
+      updateListenUI();
+    }
+  }
+
+  function runDemoStep() {
+    if (!DEMO || !session || session.finished) {
+      if (session && session.finished) endPractice(false);
+      return;
+    }
+    const time = (performance.now() - practiceStart) / 1000;
+    const note = practiceNotes[session.index];
+    const sr = audioCtx ? audioCtx.sampleRate : 48000;
+    const frame = synthAcceptFrame(note, sr);
+    const before = session.index;
+    for (let k = 0; k < 12; k++) {
+      K.processFrame(session, frame, sr, time + k * 0.035);
+      if (session.index > before) break;
+    }
+    afterNoteChange();
+    if (!session.finished) demoTimer = setTimeout(runDemoStep, 700);
+  }
+
+  async function startPractice() {
+    practiceNotes = K.notesForMode(mode);
+    session = K.createSession(practiceNotes);
+    session.waitSince = 0;
+    practiceStart = performance.now();
+    detecting = true;
+    show("practice");
+    renderStaff();
+    renderLyrics(practiceNotes[0]);
+    updateProgress();
+    $("hint-box").hidden = true;
+    requestWakeLock();
+
+    if (DEMO) {
+      demoTimer = setTimeout(runDemoStep, 700);
+      return;
+    }
+    cancelAnimationFrame(rafId);
+    listenLoop();
+  }
+
+  function endPractice(early) {
+    detecting = false;
+    cancelAnimationFrame(rafId);
+    clearTimeout(demoTimer);
+    if (!session.finished && early) session.finished = false;
+    elapsedEnd = (performance.now() - practiceStart) / 1000;
+    const score = K.scoreSession(session);
+    if (!DEMO) saveBest(score);
+    stopMic();
+    showEnd(score);
+  }
+
+  function showEnd(score) {
+    show("end");
+    const stars = score.stars;
+    $("stars-display").textContent = "★".repeat(stars) + "☆".repeat(5 - stars);
+    $("msg-ru").textContent = MSGS[stars][0];
+    $("msg-tr").textContent = MSGS[stars][1];
+    $("time-taken").textContent = formatTime(elapsedEnd);
+    const b = loadBest();
+    $("best-end").textContent = b ? formatBest(b) : "";
+    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) runConfetti();
+  }
+
+  function runConfetti() {
+    const canvas = $("confetti");
+    canvas.hidden = false;
+    const ctx = canvas.getContext("2d");
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    const pieces = Array.from({ length: 80 }, () => ({
+      x: Math.random() * canvas.width,
+      y: -20 - Math.random() * 100,
+      vx: (Math.random() - 0.5) * 3,
+      vy: 2 + Math.random() * 4,
+      color: ["#f0b400", "#6cb04a", "#1e4e92", "#8d1d1d"][Math.floor(Math.random() * 4)],
+      r: 4 + Math.random() * 4,
+    }));
+    const start = performance.now();
+    function frame(now) {
+      const t = now - start;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      for (const p of pieces) {
+        p.x += p.vx;
+        p.y += p.vy;
+        ctx.fillStyle = p.color;
+        ctx.fillRect(p.x, p.y, p.r, p.r * 1.4);
+      }
+      if (t < 2500) requestAnimationFrame(frame);
+      else canvas.hidden = true;
+    }
+    requestAnimationFrame(frame);
+  }
+
+  $("btn-start").addEventListener("click", async () => {
+    if (DEMO) {
+      startPractice();
+      return;
+    }
+    // getUserMedia must start inside this tap. Do not await anything first,
+    // or iOS Safari drops the gesture and the permission prompt never appears.
+    const micPromise = !micStream || !micStream.active ? requestMic() : Promise.resolve(micStream);
+    const audioPromise = ensureAudio();
+    const stream = await micPromise;
+    if (!stream) {
+      show("mic");
+      return;
+    }
+    try {
+      await audioPromise;
+    } catch (_) {}
+    await setupAnalyser(stream);
+    startPractice();
+  });
+
+  $("btn-mic-retry").addEventListener("click", () => $("btn-start").click());
+  $("btn-mic-back").addEventListener("click", () => show("start"));
+
+  $("btn-listen-practice").addEventListener("click", async () => {
+    if (!session) return;
+    const note = practiceNotes[session.index];
+    const lineIdx = note.line;
+    const lineNotes = practiceNotes.filter((n) => n.line === lineIdx);
+    const wasDetecting = detecting;
+    detecting = false;
+    previewPlaying = true;
+    await ensureAudio();
+    await playMelody(lineNotes, K.SONG.beat);
+    previewPlaying = false;
+    const time = (performance.now() - practiceStart) / 1000;
+    session.waitSince = time;
+    session.hint = false;
+    $("hint-box").hidden = true;
+    detecting = wasDetecting;
+    if (detecting) listenLoop();
+  });
+
+  $("btn-finish").addEventListener("click", () => endPractice(true));
+
+  $("btn-again").addEventListener("click", async () => {
+    if (DEMO) {
+      startPractice();
+      return;
+    }
+    if (!micStream || !micStream.active) {
+      const micPromise = requestMic();
+      const audioPromise = ensureAudio();
+      const stream = await micPromise;
+      if (!stream) {
+        show("mic");
+        return;
+      }
+      try {
+        await audioPromise;
+      } catch (_) {}
+      await setupAnalyser(stream);
+    }
+    startPractice();
+  });
+
+  $("btn-home").addEventListener("click", () => {
+    updateBestStart();
+    show("start");
+  });
+
+  updateBestStart();
+  if (DEMO) {
+    document.querySelector('.mode-card[data-mode="pass1"]').click();
+    setTimeout(() => $("btn-start").click(), 300);
+  }
+})();
+</script>
+</body>
+</html>
