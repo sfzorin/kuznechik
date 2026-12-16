@@ -132,11 +132,36 @@ h1 { font-size: clamp(1.5rem, 6vw, 1.85rem); font-weight: 800; margin: 0.25rem 0
 
 .listen-row { display: flex; align-items: center; gap: 0.65rem; margin: 0.5rem 0; }
 .level-meter {
-  width: 48px; height: 10px; background: #ddd5c4; border-radius: 5px; overflow: hidden;
+  width: 72px; height: 14px; background: #ddd5c4; border-radius: 7px; overflow: hidden; flex: 0 0 auto;
 }
-#level-fill { display: block; height: 100%; width: 0%; background: #7cb87c; transition: width 0.08s linear; }
+#level-fill, #cal-level { display: block; height: 100%; width: 0%; background: #7cb87c; transition: width 0.08s linear; }
 .listen-status { margin: 0; font-size: 0.95rem; color: #555; flex: 1; }
-.practice-actions { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; margin-top: 0.5rem; }
+.pitch-name { margin: 0; min-width: 3.2rem; font-weight: 800; font-size: 1.05rem; color: var(--ink); }
+.view-row { display: flex; gap: 0.4rem; margin: 0.4rem 0 0.2rem; }
+.view-row button { flex: 1; }
+.tab-block { overflow-x: auto; margin: 0.35rem 0 0.9rem; -webkit-overflow-scrolling: touch; }
+.tab-block pre {
+  margin: 0;
+  font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  font-size: clamp(15px, 4.2vw, 20px);
+  line-height: 1.25;
+  letter-spacing: 0;
+  white-space: pre;
+}
+.tab-block pre .lyric-tr { font: inherit; color: var(--turkish); font-weight: 700; }
+.tab-title { color: var(--section); font-size: 1.15rem; margin: 1rem 0 0.3rem; }
+.plain-lyrics { font-size: 1.05rem; line-height: 1.45; }
+.plain-lyrics .tr { color: var(--turkish); }
+.note-hit { cursor: pointer; }
+@media print {
+  body { background: white; }
+  .no-print, .screen { display: none !important; }
+  #screen-read { display: block !important; }
+  .tab-block { overflow: visible; }
+  .tab-block pre { font-size: 12pt; }
+}
+.practice-actions { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem; margin-top: 0.5rem; }
+.practice-actions button { flex: 1 1 40%; }
 
 .end-inner { text-align: center; padding: 1rem 0; }
 .stars { font-size: 2.8rem; letter-spacing: 0.15em; margin: 0.5rem 0; color: #d4a017; }
@@ -183,6 +208,8 @@ h1 { font-size: clamp(1.5rem, 6vw, 1.85rem); font-weight: 800; margin: 0.25rem 0
       <div class="start-actions">
         <button type="button" id="btn-listen-start" class="btn-secondary">Послушать</button>
         <button type="button" id="btn-start" class="btn-primary">Начать</button>
+        <button type="button" id="btn-open-tabs" class="btn-secondary">Табы и текст</button>
+        <button type="button" id="btn-recal-start" class="btn-ghost">перекалибровать</button>
       </div>
     </div>
   </section>
@@ -209,13 +236,37 @@ h1 { font-size: clamp(1.5rem, 6vw, 1.85rem); font-weight: 800; margin: 0.25rem 0
     <div id="lyrics" class="lyrics"></div>
     <div id="hint-box" class="hint-box" hidden></div>
     <div class="listen-row">
-      <div class="level-meter"><span id="level-fill"></span></div>
-      <p id="listen-status" class="listen-status">слушаю…</p>
+      <div class="level-meter" aria-hidden="true"><span id="level-fill"></span></div>
+      <p id="pitch-name" class="pitch-name">—</p>
+      <p id="listen-status" class="listen-status">жду следующую ноту</p>
     </div>
     <div class="practice-actions">
+      <button type="button" id="btn-back" class="btn-secondary">Назад</button>
       <button type="button" id="btn-listen-practice" class="btn-secondary">Послушать</button>
+      <button type="button" id="btn-open-tabs-practice" class="btn-secondary">Табы и текст</button>
       <button type="button" id="btn-finish" class="btn-ghost">Закончить</button>
     </div>
+    <p class="practice-actions"><button type="button" id="btn-recal" class="btn-ghost">перекалибровать</button></p>
+  </section>
+
+  <section id="screen-cal" class="screen">
+    <div class="panel">
+      <h2>Настройка</h2>
+      <p id="cal-status">Посиди тихо 3 секунды.</p>
+      <p class="subtitle-tr">Önce 3 saniye sessizlik, sonra bir tel çek.</p>
+      <div class="level-meter" style="margin: 1rem auto;"><span id="cal-level"></span></div>
+      <button type="button" id="btn-cal-skip" class="btn-primary">Пропустить</button>
+    </div>
+  </section>
+
+  <section id="screen-read" class="screen">
+    <div class="no-print practice-actions">
+      <button type="button" id="btn-read-back" class="btn-secondary">К игре</button>
+      <button type="button" id="btn-print" class="btn-secondary" onclick="print()">Печать</button>
+    </div>
+    <h1>В траве сидел кузнечик</h1>
+    <p class="subtitle-tr">Çimende bir çekirge</p>
+    <div id="read-body"></div>
   </section>
 
   <section id="screen-end" class="screen">
@@ -417,13 +468,72 @@ function edgeRms(frame, sampleRate, ageSec, durSec) {
   return Math.sqrt(s / (b - a));
 }
 
+const MATCH_CENTS = 45;
+
 function nearOctave(freq, targetHz, offsetCents) {
   if (!freq || !targetHz) return null;
   const rel = 1200 * Math.log2(freq / targetHz) - offsetCents;
-  if (Math.abs(rel) <= 60) return { oct: 0, raw: rel };
-  if (Math.abs(rel - 1200) <= 60) return { oct: 1, raw: rel - 1200 };
-  if (Math.abs(rel + 1200) <= 60) return { oct: -1, raw: rel + 1200 };
+  if (Math.abs(rel) <= MATCH_CENTS) return { oct: 0, raw: rel };
+  if (Math.abs(rel - 1200) <= MATCH_CENTS) return { oct: 1, raw: rel - 1200 };
+  if (Math.abs(rel + 1200) <= MATCH_CENTS) return { oct: -1, raw: rel + 1200 };
   return null;
+}
+
+function goertzelPower(samples, sampleRate, freq) {
+  const n = samples.length;
+  if (freq <= 0 || freq >= sampleRate * 0.48) return 0;
+  const w = (2 * Math.PI * freq) / sampleRate;
+  const coeff = 2 * Math.cos(w);
+  let s1 = 0;
+  let s2 = 0;
+  for (let i = 0; i < n; i++) {
+    const s0 = samples[i] + coeff * s1 - s2;
+    s2 = s1;
+    s1 = s0;
+  }
+  return Math.max(0, s1 * s1 + s2 * s2 - coeff * s1 * s2);
+}
+
+function partialPower(samples, sampleRate, freq) {
+  let p = 0;
+  for (let h = 1; h <= 3; h++) p += goertzelPower(samples, sampleRate, freq * h) / h;
+  return p;
+}
+
+function bassExplains(samples, sampleRate, melodyHz, bassHz) {
+  if (!bassHz || !melodyHz) return false;
+  const ratio = melodyHz / bassHz;
+  const k = Math.round(ratio);
+  if (k < 2 || k > 8) return false;
+  if (Math.abs(1200 * Math.log2(ratio / k)) > 50) return false;
+  const pMel = goertzelPower(samples, sampleRate, melodyHz);
+  const pBass = goertzelPower(samples, sampleRate, bassHz);
+  if (pBass <= 0) return false;
+  return pMel < pBass * (0.22 / Math.sqrt(k));
+}
+
+/** Energy at the expected fundamental and its first harmonics, versus the next semitones. */
+function expectedScore(samples, sampleRate, targetHz, offsetCents, bassHz) {
+  const tuned = targetHz * 2 ** ((offsetCents || 0) / 1200);
+  const candidates = [tuned, tuned * 2, tuned / 2];
+  let best = null;
+  for (let i = 0; i < candidates.length; i++) {
+    const f = candidates[i];
+    if (f < 70 || f > 1600) continue;
+    if (bassHz && bassExplains(samples, sampleRate, f, bassHz)) continue;
+    // An octave-down candidate can "win" because its 2nd harmonic is the bass string.
+    if (i !== 0 && bassHz && bassExplains(samples, sampleRate, f * 2, bassHz)) continue;
+    const power = partialPower(samples, sampleRate, f);
+    const neigh = Math.max(
+      partialPower(samples, sampleRate, f * 2 ** (-1 / 12)),
+      partialPower(samples, sampleRate, f * 2 ** (1 / 12)),
+    );
+    const dominates = power > 1e-8 && power > neigh * 1.45;
+    if (dominates && (!best || power > best.power)) {
+      best = { freq: f, power, oct: i === 0 ? 0 : i === 1 ? 1 : -1, cents: 0 };
+    }
+  }
+  return best || { freq: 0, power: 0, oct: 0, cents: 0, dominates: false };
 }
 
 function nearAnyOctaveOf(freq, baseHz) {
@@ -453,6 +563,15 @@ function frameMatches(samples, sampleRate, targetHz, offsetCents, bassHz, lastMe
       if (p.mag < 0.42 * maxW) break;
       cands.push({ freq: p.freq, weight: p.mag / maxW, via: "peak" });
     }
+  }
+  const expect = expectedScore(samples, sampleRate, targetHz, offsetCents, bassHz);
+  const yinConfident = yin.freq && yin.cm < 0.12;
+  const yinNear = yinConfident && nearOctave(yin.freq, targetHz, offsetCents);
+  const yinIsBass = yinConfident && bassHz && nearAnyOctaveOf(yin.freq, bassHz);
+  // A confident pitch that is neither the note nor the bass string must not be
+  // talked into a match by a click landing in the expected bin.
+  if (expect.power > 0 && (!yinConfident || yinNear || yinIsBass)) {
+    cands.push({ freq: expect.freq, weight: 3, via: "goertzel", rawHint: expect.cents, octHint: expect.oct });
   }
   let best = null;
   for (let i = 0; i < cands.length; i++) {
@@ -527,6 +646,12 @@ function createSession(notes) {
     ackUntil: 0,
     swellBlock: -10,
     noise: 0.003,
+    gateFloor: 0,
+    lockedGate: false,
+    pluckLevel: 0,
+    feedback: "",
+    feedbackUntil: 0,
+    softMisses: 0,
     offset: 0,
     offsetSamples: [],
     level: 0,
@@ -535,6 +660,116 @@ function createSession(notes) {
     gate: 0.01,
     _pendingRaw: null,
   };
+}
+
+function profileFromNoise(samples) {
+  const rms = frameRms(samples);
+  const noise = Math.max(rms, 1e-6);
+  return { noise, gate: Math.max(0.004, noise * 3.5), pluck: 0 };
+}
+
+function profileFromPluck(profile, samples) {
+  const pluck = frameRms(samples);
+  const noise = profile && profile.noise ? profile.noise : 0.003;
+  return {
+    noise,
+    pluck,
+    gate: Math.max(profile && profile.gate ? profile.gate : noise * 3.5, noise * 3.2, pluck * 0.12),
+  };
+}
+
+function applyProfile(session, profile) {
+  if (!profile) return session;
+  session.noise = profile.noise;
+  session.gateFloor = profile.gate;
+  session.gate = profile.gate;
+  session.pluckLevel = profile.pluck || 0;
+  session.lockedGate = true;
+  return session;
+}
+
+function jumpTo(session, index, time) {
+  if (!session || index < 0 || index >= session.notes.length) return false;
+  const t = time == null ? 0 : time;
+  session.index = index;
+  session.finished = false;
+  session.phase = "listen";
+  session.released = true;
+  session.hint = false;
+  session.wrongOnThis = false;
+  session.feedback = "";
+  session.ackUntil = 0;
+  session.results.length = Math.min(session.results.length, index);
+  session.waitSince = t;
+  session.lastAcceptTime = t - 0.3;
+  session.lastOnsetTime = t - 0.3;
+  session.swellBlock = -10;
+  return true;
+}
+
+function stepBack(session, time) {
+  if (!session || session.index <= 0) return false;
+  return jumpTo(session, session.index - 1, time);
+}
+
+const TAB_NAMES = ["e", "B", "G", "D", "A", "E"];
+
+function syllablePieces(text, spans) {
+  return spans.map((sp) => sp.map(([a, b]) => text.slice(a, b)).join(""));
+}
+
+function fitCell(text, width) {
+  if (text.length >= width) return text.slice(0, width);
+  return text + " ".repeat(width - text.length);
+}
+
+function songBlocks() {
+  return SONG.lines.map((line, li) => {
+    const evs = SONG.events.filter((e) => e.line === li);
+    const ruPieces = syllablePieces(line.ru, line.rus);
+    const trPieces = syllablePieces(line.tr, line.trs);
+    let width = 3;
+    for (const s of ruPieces.concat(trPieces)) width = Math.max(width, s.length);
+    const rows = [];
+    for (let s = 1; s <= 6; s++) {
+      let cells = "";
+      for (let i = 0; i < evs.length; i++) {
+        const e = evs[i];
+        let mark = "-".repeat(width);
+        if (e.mel[0] === s) {
+          const body = "-" + e.mel[1];
+          mark = body.length >= width ? body.slice(0, width) : body + "-".repeat(width - body.length);
+        }
+        if (e.bass && e.bass[0] === s) {
+          const body = "-" + e.bass[1];
+          mark = body.length >= width ? body.slice(0, width) : body + "-".repeat(width - body.length);
+        }
+        cells += mark;
+      }
+      rows.push(TAB_NAMES[s - 1] + "|" + cells + "|");
+    }
+    const ruSyl = "  " + ruPieces.map((s) => fitCell(s, width)).join("");
+    const trSyl = "  " + trPieces.map((s) => fitCell(s, width)).join("");
+    let title = "";
+    if (li === 0) title = "Куплет 1";
+    else if (li === 4) title = "Припев";
+    else if (li === 8) title = "Куплет 2";
+    else if (li === 12) title = "Припев";
+    return {
+      title,
+      ru: line.ru,
+      tr: line.tr,
+      ruSyl,
+      trSyl,
+      rows,
+    };
+  });
+}
+
+function renderSongText() {
+  return songBlocks()
+    .map((b) => [b.title, b.rows.join("\n"), b.ruSyl, b.trSyl].filter(Boolean).join("\n"))
+    .join("\n\n");
 }
 
 function learnOffset(session, raw) {
@@ -639,7 +874,17 @@ function observeAttack(session, time, now, heard) {
     session.holdPeak = Math.max(session.attackPeak, now);
     return true;
   }
-  if (session.missEarly >= 2 && session.matchEarly === 0) session.wrongOnThis = true;
+  if (session.missEarly >= 2 && session.matchEarly === 0) {
+    session.wrongOnThis = true;
+    session.softMisses += 1;
+    const note = session.notes[session.index];
+    const hz = heard.heardFreq;
+    if (note && hz) {
+      const pc = ((Math.round(69 + 12 * Math.log2(hz / 440)) % 12) + 12) % 12;
+      session.feedback = "слышу " + noteNameRu(pc) + ", нужна " + noteNameRu(note.pc);
+      session.feedbackUntil = time + 1.6;
+    }
+  }
   session.phase = "listen";
   session.swellBlock = time + 0.22;
   session.released = true;
@@ -657,9 +902,12 @@ function processFrame(session, frame, sampleRate, time) {
   const rms = frameRms(frame);
   const now = edgeRms(frame, sampleRate, 0, 0.012);
   const prev = edgeRms(frame, sampleRate, 0.03, 0.012);
-  session.level = session.level * 0.55 + Math.min(1, rms / 0.12) * 0.45;
-  if (now < session.noise * 2.8) session.noise += (now - session.noise) * 0.08;
-  session.gate = Math.max(0.008, session.noise * 4);
+  const levelRef = session.pluckLevel > 0 ? session.pluckLevel : 0.12;
+  session.level = session.level * 0.55 + Math.min(1, rms / levelRef) * 0.45;
+  if (!session.lockedGate && now < session.noise * 2.8) session.noise += (now - session.noise) * 0.08;
+  session.gate = session.lockedGate
+    ? Math.max(session.gateFloor || 0.004, session.noise * 2.5)
+    : Math.max(0.008, session.noise * 4);
 
   const note = session.notes[session.index];
   if (!note) {
@@ -690,7 +938,7 @@ function processFrame(session, frame, sampleRate, time) {
   }
 
   const rise = prev > 0.0008 ? now / prev : now > session.gate ? 8 : 1;
-  const sharp = now > session.gate && rise >= 2 && prev < now * 0.55;
+  const sharp = now > session.gate && rise >= 1.6 && prev < now * 0.63;
   const refractoryOk = time - session.lastAcceptTime >= 0.25 && time - session.lastOnsetTime >= 0.25;
   const armed = session.released && time > session.swellBlock;
   const dipRise = session.phase === "hold" && prev < session.holdPeak * 0.5 && rise >= 2;
@@ -712,6 +960,15 @@ globalThis.Kuznechik = {
   centsToClass,
   yinPitch,
   frameMatches,
+  expectedScore,
+  goertzelPower,
+  profileFromNoise,
+  profileFromPluck,
+  applyProfile,
+  jumpTo,
+  stepBack,
+  songBlocks,
+  renderSongText,
   noteNameRu,
   SONG,
   notesForMode,
@@ -750,7 +1007,17 @@ globalThis.Kuznechik = {
   let elapsedEnd = 0;
 
   const $ = (id) => document.getElementById(id);
-  const screens = { start: $("screen-start"), mic: $("screen-mic"), practice: $("screen-practice"), end: $("screen-end") };
+  const screens = {
+    start: $("screen-start"),
+    mic: $("screen-mic"),
+    cal: $("screen-cal"),
+    practice: $("screen-practice"),
+    read: $("screen-read"),
+    end: $("screen-end"),
+  };
+  const CAL_KEY = "kuznechik-cal-v1";
+  let calRaf = 0;
+  let returnAfterRead = "start";
 
   function show(name) {
     Object.values(screens).forEach((s) => s.classList.remove("active"));
@@ -1009,14 +1276,15 @@ globalThis.Kuznechik = {
       const melY = padT + (n.string - 1) * rowH;
       let melClass = "note-num note-mel";
       if (i < idx) melClass += " done";
-      if (i === idx) {
-        svg += `<circle class="note-cur-circle" cx="${x}" cy="${melY}" r="18"/>`;
-      }
+      svg += `<g class="note-hit" data-i="${i}">`;
+      svg += `<rect x="${x - 24}" y="0" width="48" height="${h}" fill="transparent"></rect>`;
+      if (i === idx) svg += `<circle class="note-cur-circle" cx="${x}" cy="${melY}" r="18"/>`;
       svg += `<text class="${melClass}" x="${x}" y="${melY}">${n.fret}</text>`;
       if (n.bass) {
         const bY = padT + (n.bass.string - 1) * rowH;
         svg += `<text class="note-num note-bass" x="${x}" y="${bY}">${n.bass.fret}</text>`;
       }
+      svg += `</g>`;
     }
     svg += "</svg>";
     $("staff-wrap").innerHTML = svg;
@@ -1065,13 +1333,17 @@ globalThis.Kuznechik = {
       return;
     }
     const time = (performance.now() - practiceStart) / 1000;
+    const pitch = $("pitch-name");
+    pitch.textContent = session.heardPc != null && session.heardFreq ? K.noteNameRu(session.heardPc) : "—";
     if (session.ackUntil && time < session.ackUntil) {
       st.textContent = "щипок услышан";
       return;
     }
-    let text = "жду следующую ноту";
-    if (session.heardFreq && session.heardPc != null) text += ` — слышу ${K.noteNameRu(session.heardPc)}`;
-    st.textContent = text;
+    if (session.feedback && time < session.feedbackUntil) {
+      st.textContent = session.feedback;
+      return;
+    }
+    st.textContent = "жду следующую ноту";
   }
 
   function synthPluckBuffer(note, sr) {
@@ -1157,6 +1429,8 @@ globalThis.Kuznechik = {
   async function startPractice() {
     practiceNotes = K.notesForMode(mode);
     session = K.createSession(practiceNotes);
+    const savedCal = loadCal();
+    if (savedCal) K.applyProfile(session, savedCal);
     session.waitSince = 0;
     practiceStart = performance.now();
     detecting = true;
@@ -1247,7 +1521,8 @@ globalThis.Kuznechik = {
       await audioPromise;
     } catch (_) {}
     await setupAnalyser(stream);
-    startPractice();
+    if (!loadCal()) runCalibration();
+    else startPractice();
   });
 
   $("btn-mic-retry").addEventListener("click", () => $("btn-start").click());
@@ -1299,6 +1574,146 @@ globalThis.Kuznechik = {
     updateBestStart();
     show("start");
   });
+
+  function loadCal() {
+    try {
+      return JSON.parse(localStorage.getItem(CAL_KEY) || "null");
+    } catch (e) {
+      return null;
+    }
+  }
+  function saveCal(profile) {
+    try {
+      localStorage.setItem(CAL_KEY, JSON.stringify(profile));
+    } catch (e) {}
+  }
+
+  let calStop = false;
+  function runCalibration() {
+    calStop = false;
+    detecting = false;
+    cancelAnimationFrame(rafId);
+    show("cal");
+    $("btn-cal-skip").textContent = "Пропустить";
+    $("cal-status").textContent = "Посиди тихо 3 секунды.";
+    const t0 = performance.now();
+    let quiet = null;
+    let quietRms = Infinity;
+    function rmsOf(buf) {
+      let s = 0;
+      for (let i = 0; i < buf.length; i++) s += buf[i] * buf[i];
+      return Math.sqrt(s / buf.length);
+    }
+    function noiseStep() {
+      if (calStop) return;
+      if (!analyser || !frameBuf) {
+        startPractice();
+        return;
+      }
+      analyser.getFloatTimeDomainData(frameBuf);
+      const r = rmsOf(frameBuf);
+      $("cal-level").style.width = Math.min(100, r * 900) + "%";
+      if (r < quietRms) {
+        quietRms = r;
+        quiet = frameBuf.slice(0);
+      }
+      if (performance.now() - t0 < 3000) calRaf = requestAnimationFrame(noiseStep);
+      else beginPluck(quiet || frameBuf.slice(0), performance.now());
+    }
+    function beginPluck(quietFrame, tPluck) {
+      $("cal-status").textContent = "Теперь щипни любую струну — или нажми «Дальше».";
+      $("btn-cal-skip").textContent = "Дальше";
+      const noiseProfile = K.profileFromNoise(quietFrame);
+      const base = Math.max(noiseProfile.gate, 0.004);
+      function waitPluck() {
+        if (calStop) return;
+        analyser.getFloatTimeDomainData(frameBuf);
+        const r = rmsOf(frameBuf);
+        $("cal-level").style.width = Math.min(100, (r / (base * 5)) * 100) + "%";
+        if (r > base * 2.2 && performance.now() - tPluck > 250) {
+          saveCal(K.profileFromPluck(noiseProfile, frameBuf.slice(0)));
+          startPractice();
+          return;
+        }
+        if (performance.now() - tPluck > 4500) {
+          saveCal(noiseProfile);
+          startPractice();
+          return;
+        }
+        calRaf = requestAnimationFrame(waitPluck);
+      }
+      calRaf = requestAnimationFrame(waitPluck);
+    }
+    calRaf = requestAnimationFrame(noiseStep);
+  }
+
+  function renderReading() {
+    const blocks = K.songBlocks();
+    let html = "";
+    let plain = `<h2 class="tab-title">Текст</h2><div class="plain-lyrics">`;
+    let last = "";
+    for (const b of blocks) {
+      if (b.title) html += `<h2 class="tab-title">${b.title}</h2>`;
+      html += `<div class="tab-block"><pre>${b.rows.map(escapeHtml).join("\n")}\n${escapeHtml(b.ruSyl)}\n<span class="lyric-tr">${escapeHtml(b.trSyl)}</span></pre></div>`;
+      if (b.title && b.title !== last) {
+        plain += `<p><strong>${escapeHtml(b.title)}</strong></p>`;
+        last = b.title;
+      }
+      plain += `<p>${escapeHtml(b.ru)}</p><p class="tr">${escapeHtml(b.tr)}</p>`;
+    }
+    $("read-body").innerHTML = html + plain + "</div>";
+  }
+
+  function openReading(from) {
+    returnAfterRead = from;
+    renderReading();
+    detecting = false;
+    show("read");
+  }
+
+  $("staff-wrap").addEventListener("click", (ev) => {
+    const hit = ev.target.closest("[data-i]");
+    if (!hit || !session) return;
+    const time = (performance.now() - practiceStart) / 1000;
+    K.jumpTo(session, Number(hit.getAttribute("data-i")), time);
+    afterNoteChange();
+  });
+  $("btn-back").addEventListener("click", () => {
+    if (!session) return;
+    const time = (performance.now() - practiceStart) / 1000;
+    if (K.stepBack(session, time)) afterNoteChange();
+  });
+  $("btn-open-tabs").addEventListener("click", () => openReading("start"));
+  $("btn-open-tabs-practice").addEventListener("click", () => openReading("practice"));
+  $("btn-read-back").addEventListener("click", () => {
+    if (returnAfterRead === "practice" && session && !session.finished) {
+      show("practice");
+      detecting = !DEMO;
+      if (detecting) listenLoop();
+    } else show("start");
+  });
+  $("btn-cal-skip").addEventListener("click", () => {
+    calStop = true;
+    cancelAnimationFrame(calRaf);
+    startPractice();
+  });
+  async function ensureMicThenCal() {
+    if (DEMO) return;
+    const micPromise = !micStream || !micStream.active ? requestMic() : Promise.resolve(micStream);
+    const audioPromise = ensureAudio();
+    const stream = await micPromise;
+    if (!stream) {
+      show("mic");
+      return;
+    }
+    try {
+      await audioPromise;
+    } catch (e) {}
+    await setupAnalyser(stream);
+    runCalibration();
+  }
+  $("btn-recal").addEventListener("click", () => ensureMicThenCal());
+  $("btn-recal-start").addEventListener("click", () => ensureMicThenCal());
 
   updateBestStart();
   if (DEMO) {
