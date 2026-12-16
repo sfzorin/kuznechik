@@ -407,38 +407,85 @@ function frameRms(samples) {
   return Math.sqrt(s / samples.length);
 }
 
+function edgeRms(frame, sampleRate, ageSec, durSec) {
+  const n = frame.length;
+  const b = Math.max(0, n - Math.floor(ageSec * sampleRate));
+  const a = Math.max(0, b - Math.floor(durSec * sampleRate));
+  if (b - a < 8) return 0;
+  let s = 0;
+  for (let i = a; i < b; i++) s += frame[i] * frame[i];
+  return Math.sqrt(s / (b - a));
+}
+
+function nearOctave(freq, targetHz, offsetCents) {
+  if (!freq || !targetHz) return null;
+  const rel = 1200 * Math.log2(freq / targetHz) - offsetCents;
+  if (Math.abs(rel) <= 60) return { oct: 0, raw: rel };
+  if (Math.abs(rel - 1200) <= 60) return { oct: 1, raw: rel - 1200 };
+  if (Math.abs(rel + 1200) <= 60) return { oct: -1, raw: rel + 1200 };
+  return null;
+}
+
+function nearAnyOctaveOf(freq, baseHz) {
+  if (!freq || !baseHz) return false;
+  const hops = [baseHz / 2, baseHz, baseHz * 2, baseHz * 4];
+  for (let i = 0; i < hops.length; i++) {
+    if (Math.abs(1200 * Math.log2(freq / hops[i])) <= 70) return true;
+  }
+  return false;
+}
+
 /**
- * Does this frame contain the expected pitch class, within ±60 cents
- * of the tuning offset, in any octave?
+ * Match the melody's written frequency, ±60 cents (plus tuning offset).
+ * ±1 octave is allowed only when that partial is not the ringing bass string.
+ * A still-ringing previous melody note does not satisfy a different target.
  */
-function frameMatches(samples, sampleRate, pitchClass, offsetCents) {
+function frameMatches(samples, sampleRate, targetHz, offsetCents, bassHz, lastMelodyHz) {
   const rms = frameRms(samples);
   const yin = yinPitch(samples, sampleRate);
-  let yinMatch = null;
-  if (yin.freq && yin.cm < 0.18) {
-    const raw = centsToClass(yin.freq, pitchClass);
-    if (Math.abs(raw - offsetCents) <= 60) yinMatch = { via: "yin", freq: yin.freq, raw, cm: yin.cm };
-  }
   const spec = spectralPeaks(samples, sampleRate);
-  let peakMatch = null;
-  if (spec.maxW > 0) {
-    for (const p of spec.peaks) {
-      if (p.mag < 0.4 * spec.maxW) break;
-      const raw = centsToClass(p.freq, pitchClass);
-      if (Math.abs(raw - offsetCents) <= 60 && (!peakMatch || p.mag > peakMatch.mag)) {
-        peakMatch = { via: "peak", freq: p.freq, raw, mag: p.mag };
-      }
+  const maxW = spec.maxW || 0;
+  const cands = [];
+  if (yin.freq && yin.cm < 0.2) cands.push({ freq: yin.freq, weight: 2, via: "yin" });
+  if (maxW > 0) {
+    for (let i = 0; i < spec.peaks.length; i++) {
+      const p = spec.peaks[i];
+      if (p.mag < 0.42 * maxW) break;
+      cands.push({ freq: p.freq, weight: p.mag / maxW, via: "peak" });
+    }
+  }
+  let best = null;
+  for (let i = 0; i < cands.length; i++) {
+    const c = cands[i];
+    const hit = nearOctave(c.freq, targetHz, offsetCents);
+    if (!hit) continue;
+    if (hit.oct !== 0 && bassHz && nearAnyOctaveOf(c.freq, bassHz) && Math.abs(1200 * Math.log2(c.freq / targetHz)) > 60) {
+      continue;
+    }
+    if (lastMelodyHz && Math.abs(1200 * Math.log2(c.freq / lastMelodyHz)) < 55) {
+      if (Math.abs(1200 * Math.log2(targetHz / lastMelodyHz)) > 80) continue;
+    }
+    if (!best || hit.oct === 0 && best.oct !== 0 || (hit.oct === best.oct && c.weight > best.weight)) {
+      best = { freq: c.freq, raw: hit.raw, oct: hit.oct, weight: c.weight, via: c.via };
     }
   }
   const top = spec.peaks[0];
-  const heardFreq = yin.freq && yin.cm < 0.2 ? yin.freq : top && top.mag > 0.55 * spec.maxW ? top.freq : null;
+  if (best && best.oct !== 0 && top && bassHz) {
+    const topPc = ((Math.round(69 + 12 * Math.log2(top.freq / 440)) % 12) + 12) % 12;
+    const bassPc = ((Math.round(69 + 12 * Math.log2(bassHz / 440)) % 12) + 12) % 12;
+    const targetPc = ((Math.round(69 + 12 * Math.log2(targetHz / 440)) % 12) + 12) % 12;
+    if (topPc === bassPc && topPc !== targetPc) best = null;
+  }
+  const heardFreq = yin.freq && yin.cm < 0.22 ? yin.freq : top ? top.freq : null;
+  const confidentWrong = !!(yin.freq && yin.cm < 0.14 && !best);
   return {
     rms,
-    match: !!(yinMatch || peakMatch),
-    raw: (yinMatch || peakMatch)?.raw ?? null,
-    freq: (yinMatch || peakMatch)?.freq ?? null,
+    match: !!best,
+    raw: best ? best.raw : null,
+    freq: best ? best.freq : heardFreq,
     heardFreq,
     yin,
+    confidentWrong,
   };
 }
 
@@ -458,20 +505,35 @@ function createSession(notes) {
     wrongRun: 0,
     wrongFreq: null,
     lastPc: null,
+    lastMelodyHz: 0,
+    lastBassHz: 0,
+    lastBassTime: -10,
     finished: false,
     hint: false,
     waitSince: 0,
     lastAcceptTime: -10,
-    onsetAt: -10,
-    onsetThresh: 0.02,
-    prevRms: 0,
-    noise: 0.004,
+    lastOnsetTime: -10,
+    phase: "listen",
+    released: true,
+    attackStart: -10,
+    attackLevel: 0,
+    attackPeak: 0,
+    attackPeakAt: -10,
+    firstMatchAt: -1,
+    matchEarly: 0,
+    framesEarly: 0,
+    missEarly: 0,
+    holdPeak: 0,
+    ackUntil: 0,
+    swellBlock: -10,
+    noise: 0.003,
     offset: 0,
     offsetSamples: [],
     level: 0,
     heardFreq: null,
     heardPc: null,
-    gate: 0.012,
+    gate: 0.01,
+    _pendingRaw: null,
   };
 }
 
@@ -486,16 +548,23 @@ function learnOffset(session, raw) {
 }
 
 function accept(session, time, kind) {
+  const note = session.notes[session.index];
   session.results.push(kind);
-  session.lastPc = session.notes[session.index].pc;
+  session.lastPc = note.pc;
+  session.lastMelodyHz = freqOf(note.string, note.fret);
+  if (note.bass) {
+    session.lastBassHz = freqOf(note.bass.string, note.bass.fret);
+    session.lastBassTime = time;
+  }
   learnOffset(session, session._pendingRaw);
   session.lastAcceptTime = time;
-  session.onsetAt = -10;
   session.wrongOnThis = false;
   session.wrongRun = 0;
   session.wrongFreq = null;
-  session._stable = 0;
   session.hint = false;
+  session.phase = "hold";
+  session.released = false;
+  session.ackUntil = kind === "skip" ? 0 : time + 0.7;
   session.index += 1;
   session.waitSince = time;
   if (session.index >= session.notes.length) session.finished = true;
@@ -505,6 +574,9 @@ function skipNote(session, time) {
   if (session.finished || !session.hint) return false;
   session._pendingRaw = null;
   accept(session, time, "skip");
+  session.phase = "listen";
+  session.released = true;
+  session.ackUntil = 0;
   return true;
 }
 
@@ -526,35 +598,68 @@ function scoreSession(session) {
   return { stars, firstTry, total, skipped, played, finished, rate };
 }
 
+function beginAttack(session, time, level) {
+  session.phase = "attack";
+  session.attackStart = time;
+  session.attackLevel = level;
+  session.attackPeak = level;
+  session.attackPeakAt = time;
+  session.firstMatchAt = -1;
+  session.matchEarly = 0;
+  session.framesEarly = 0;
+  session.missEarly = 0;
+  session.lastOnsetTime = time;
+  session.released = false;
+}
+
+function observeAttack(session, time, now, heard) {
+  session.framesEarly += 1;
+  if (now > session.attackPeak) {
+    session.attackPeak = now;
+    session.attackPeakAt = time;
+  }
+  if (heard.match) {
+    session.matchEarly += 1;
+    session._pendingRaw = heard.raw;
+    if (session.firstMatchAt < 0) session.firstMatchAt = time - session.attackStart;
+  } else if (heard.confidentWrong) {
+    session.missEarly += 1;
+  }
+  if (time - session.attackStart < 0.075) return false;
+  const fast = session.attackPeakAt - session.attackStart <= 0.05;
+  const swelling = session.attackPeak > session.attackLevel * 1.7 && session.attackPeakAt - session.attackStart > 0.05;
+  const stable =
+    session.matchEarly >= 2 &&
+    session.firstMatchAt >= 0 &&
+    session.firstMatchAt <= 0.06 &&
+    session.matchEarly >= session.framesEarly * 0.5;
+  if (fast && stable && !swelling) {
+    const kind = session.wrongOnThis ? "hit" : "first";
+    accept(session, time, kind);
+    session.holdPeak = Math.max(session.attackPeak, now);
+    return true;
+  }
+  if (session.missEarly >= 2 && session.matchEarly === 0) session.wrongOnThis = true;
+  session.phase = "listen";
+  session.swellBlock = time + 0.22;
+  session.released = true;
+  return false;
+}
+
 /**
- * Feed one analysis window. `time` is seconds from the start of this take.
- * Returns {accepted:boolean}.
+ * One pluck, at most one note.
+ * Listen → sharp attack (about 30 ms) → pitch stable for ~60–100 ms → accept →
+ * wait until the sound falls ~6 dB (or a new sharp rise after 250 ms) before the next note.
+ * A slow swell or a flat sung tone never leaves "listen".
  */
 function processFrame(session, frame, sampleRate, time) {
   if (session.finished) return { accepted: false };
-  if (session._stable == null) session._stable = 0;
   const rms = frameRms(frame);
-  session.level = session.level * 0.6 + Math.min(1, rms / 0.12) * 0.4;
-  if (rms < session.noise * 2) session.noise += (rms - session.noise) * 0.08;
-  session.gate = Math.max(0.01, session.noise * 4);
-
-  // Onset: short-window energy against a decaying threshold. One pluck, one onset.
-  const shortN = Math.min(frame.length, Math.max(256, Math.round(sampleRate * 0.02)));
-  let se = 0;
-  const start = frame.length - shortN;
-  for (let i = start; i < frame.length; i++) se += frame[i] * frame[i];
-  const short = Math.sqrt(se / shortN);
-  let onset = false;
-  if (short > session.gate && short > session.onsetThresh && time - session.onsetAt > 0.15) {
-    onset = true;
-    session.onsetAt = time;
-    session.onsetThresh = short * 1.35;
-    session._stable = 0;
-    session.wrongRun = 0;
-  } else {
-    session.onsetThresh = Math.max(session.gate, session.onsetThresh * 0.96);
-  }
-  session.prevRms = rms;
+  const now = edgeRms(frame, sampleRate, 0, 0.012);
+  const prev = edgeRms(frame, sampleRate, 0.03, 0.012);
+  session.level = session.level * 0.55 + Math.min(1, rms / 0.12) * 0.45;
+  if (now < session.noise * 2.8) session.noise += (now - session.noise) * 0.08;
+  session.gate = Math.max(0.008, session.noise * 4);
 
   const note = session.notes[session.index];
   if (!note) {
@@ -563,39 +668,35 @@ function processFrame(session, frame, sampleRate, time) {
   }
   if (time - session.waitSince >= 8) session.hint = true;
 
-  const heard = frameMatches(frame, sampleRate, note.pc, session.offset);
-  const audible = rms > session.gate;
+  const targetHz = freqOf(note.string, note.fret);
+  const bassHz = note.bass
+    ? freqOf(note.bass.string, note.bass.fret)
+    : time - session.lastBassTime < 0.9
+      ? session.lastBassHz
+      : 0;
+  const heard = frameMatches(frame, sampleRate, targetHz, session.offset, bassHz, session.lastMelodyHz);
+  const audible = now > session.gate;
   session.heardFreq = audible ? heard.heardFreq : null;
-  session.heardPc = session.heardFreq ? ((Math.round(69 + 12 * Math.log2(session.heardFreq / 440)) % 12) + 12) % 12 : null;
+  session.heardPc =
+    session.heardFreq ? ((Math.round(69 + 12 * Math.log2(session.heardFreq / 440)) % 12) + 12) % 12 : null;
 
-  const armed = session.onsetAt > session.lastAcceptTime;
-  if (audible && heard.match && armed) {
-    session._stable += 1;
-    session._pendingRaw = heard.raw;
-    session.wrongRun = 0;
-  } else {
-    session._stable = 0;
-    const sinceOnset = time - session.onsetAt;
-    if (armed && audible && sinceOnset > 0.12 && heard.heardFreq && !heard.match && heard.yin.cm < 0.12) {
-      const heardPc = ((Math.round(69 + 12 * Math.log2(heard.heardFreq / 440)) % 12) + 12) % 12;
-      const leftover = session.lastPc != null && heardPc === session.lastPc;
-      const gap = Math.abs(centsToClass(heard.heardFreq, note.pc) - session.offset);
-      if (!leftover && gap > 80) {
-        if (session.wrongFreq && Math.abs(12 * Math.log2(heard.heardFreq / session.wrongFreq)) < 0.4) {
-          session.wrongRun += 1;
-        } else {
-          session.wrongFreq = heard.heardFreq;
-          session.wrongRun = 1;
-        }
-        if (session.wrongRun >= 5) session.wrongOnThis = true;
-      }
-    }
+  if (session.phase === "hold") {
+    if (time - session.lastAcceptTime < 0.08 && now > session.holdPeak) session.holdPeak = now;
+    if (now < session.holdPeak * 0.5 || now < session.gate) session.released = true;
   }
 
-  if (armed && session._stable >= 3 && time - session.lastAcceptTime > 0.16) {
-    const kind = session.wrongOnThis ? "hit" : "first";
-    accept(session, time, kind);
-    return { accepted: true };
+  if (session.phase === "attack") {
+    return { accepted: observeAttack(session, time, now, heard) };
+  }
+
+  const rise = prev > 0.0008 ? now / prev : now > session.gate ? 8 : 1;
+  const sharp = now > session.gate && rise >= 2 && prev < now * 0.55;
+  const refractoryOk = time - session.lastAcceptTime >= 0.25 && time - session.lastOnsetTime >= 0.25;
+  const armed = session.released && time > session.swellBlock;
+  const dipRise = session.phase === "hold" && prev < session.holdPeak * 0.5 && rise >= 2;
+  if (sharp && refractoryOk && (armed || dipRise)) {
+    beginAttack(session, time, now);
+    return { accepted: observeAttack(session, time, now, heard) };
   }
   return { accepted: false };
 }
@@ -963,28 +1064,30 @@ globalThis.Kuznechik = {
       st.textContent = "слушаю…";
       return;
     }
-    if (session.heardFreq && session.heardPc != null) {
-      st.textContent = `слышу ноту ${K.noteNameRu(session.heardPc)}`;
-    } else {
-      st.textContent = "слушаю…";
+    const time = (performance.now() - practiceStart) / 1000;
+    if (session.ackUntil && time < session.ackUntil) {
+      st.textContent = "щипок услышан";
+      return;
     }
+    let text = "жду следующую ноту";
+    if (session.heardFreq && session.heardPc != null) text += ` — слышу ${K.noteNameRu(session.heardPc)}`;
+    st.textContent = text;
   }
 
-  function synthAcceptFrame(note, sr) {
+  function synthPluckBuffer(note, sr) {
     const freq = K.freqOf(note.string, note.fret);
-    const n = 4096;
-    const frame = new Float32Array(n);
+    const lead = Math.floor(sr * 0.08);
+    const body = Math.floor(sr * 0.4);
+    const out = new Float32Array(lead + body);
     const harms = [1, 0.5, 0.28, 0.16];
-    for (let i = 0; i < n; i++) {
+    for (let i = 0; i < body; i++) {
       const t = i / sr;
       const env = Math.exp(-2.6 * t) * (1 - Math.exp(-t / 0.003));
       let s = 0;
-      for (let h = 0; h < harms.length; h++) {
-        s += harms[h] * Math.sin(2 * Math.PI * freq * (h + 1) * t);
-      }
-      frame[i] = s * env * 0.42;
+      for (let h = 0; h < harms.length; h++) s += harms[h] * Math.sin(2 * Math.PI * freq * (h + 1) * t);
+      out[lead + i] = s * env * 0.42;
     }
-    return frame;
+    return out;
   }
 
   function onSkip() {
@@ -1038,11 +1141,13 @@ globalThis.Kuznechik = {
     }
     const time = (performance.now() - practiceStart) / 1000;
     const note = practiceNotes[session.index];
-    const sr = audioCtx ? audioCtx.sampleRate : 48000;
-    const frame = synthAcceptFrame(note, sr);
+    const sr = 48000;
+    const buf = synthPluckBuffer(note, sr);
+    const win = 4096;
+    const hop = 1024;
     const before = session.index;
-    for (let k = 0; k < 12; k++) {
-      K.processFrame(session, frame, sr, time + k * 0.035);
+    for (let i = 0; i + win <= buf.length; i += hop) {
+      K.processFrame(session, buf.subarray(i, i + win), sr, time + i / sr);
       if (session.index > before) break;
     }
     afterNoteChange();
