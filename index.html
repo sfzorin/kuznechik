@@ -176,6 +176,20 @@ h1 { font-size: clamp(1.5rem, 6vw, 1.85rem); font-weight: 800; margin: 0.25rem 0
   h1 { font-size: 1.35rem; }
   .btn-primary { min-height: 56px; font-size: 1.15rem; }
 }
+#screen-read.read-wide { max-width: 1000px; margin: 0 auto; }
+body:has(#screen-read.active) #app { max-width: 1000px; }
+.tab-pages { display: flex; flex-direction: column; gap: 1rem; }
+.tab-page { display: block; width: 100%; max-width: 100%; height: auto; background: #fff; border: 1px solid #e3dccb; }
+.pdf-link { text-align: center; font-size: 1.1rem; margin: 1rem 0; }
+.pdf-link a { color: #1f5fbf; font-weight: 700; }
+@media print {
+  @page { size: A4 portrait; margin: 8mm; }
+  #app { max-width: none; }
+  #screen-read h1, #screen-read .subtitle-tr { display: none; }
+  .tab-pages { gap: 0; }
+  .tab-page { border: none; break-after: page; page-break-after: always; max-height: 278mm; object-fit: contain; }
+  .tab-page:last-child { break-after: auto; page-break-after: auto; }
+}
 </style>
 </head>
 <body>
@@ -259,7 +273,7 @@ h1 { font-size: clamp(1.5rem, 6vw, 1.85rem); font-weight: 800; margin: 0.25rem 0
     </div>
   </section>
 
-  <section id="screen-read" class="screen">
+  <section id="screen-read" class="screen read-wide">
     <div class="no-print practice-actions">
       <button type="button" id="btn-read-back" class="btn-secondary">К игре</button>
       <button type="button" id="btn-print" class="btn-secondary" onclick="print()">Печать</button>
@@ -1650,20 +1664,12 @@ globalThis.Kuznechik = {
   }
 
   function renderReading() {
-    const blocks = K.songBlocks();
-    let html = "";
-    let plain = `<h2 class="tab-title">Текст</h2><div class="plain-lyrics">`;
-    let last = "";
-    for (const b of blocks) {
-      if (b.title) html += `<h2 class="tab-title">${b.title}</h2>`;
-      html += `<div class="tab-block"><pre>${b.rows.map(escapeHtml).join("\n")}\n${escapeHtml(b.ruSyl)}\n<span class="lyric-tr">${escapeHtml(b.trSyl)}</span></pre></div>`;
-      if (b.title && b.title !== last) {
-        plain += `<p><strong>${escapeHtml(b.title)}</strong></p>`;
-        last = b.title;
-      }
-      plain += `<p>${escapeHtml(b.ru)}</p><p class="tr">${escapeHtml(b.tr)}</p>`;
-    }
-    $("read-body").innerHTML = html + plain + "</div>";
+    $("read-body").innerHTML =
+      '<div class="tab-pages">' +
+      '<img class="tab-page" src="tabs/p1.png" width="1600" height="2260" alt="Табы: мелодия на 1-й струне с басом">' +
+      '<img class="tab-page" src="tabs/p2.png" width="1600" height="2260" alt="Текст песни: русский и турецкий">' +
+      '</div>' +
+      '<p class="pdf-link no-print"><a href="tabs/kuznechik_tab_s1.pdf" download>Скачать PDF (табы и текст)</a></p>';
   }
 
   function openReading(from) {
