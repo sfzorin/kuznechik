@@ -3,98 +3,256 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F7F6F2">
 <title>Гитара Ильи: Кузнечик и Jingle Bells</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root { --paper: #f6f1e6; --ink: #1a1a1a; --section: #8d1d1d; --turkish: #1e4e92; --btn-shadow: 0 3px 0 #b8a88a; }
+:root {
+  --bg: #F7F6F2;
+  --card: #FFFFFF;
+  --ink: #14161A;
+  --muted: #5F6672;
+  --faint: #8A909B;
+  --line: rgba(15, 23, 42, 0.08);
+  --line-strong: rgba(15, 23, 42, 0.14);
+  --accent: #1D4ED8;
+  --accent-hover: #1A45C2;
+  --accent-soft: #EEF2FD;
+  --accent-soft-2: #E3EAFB;
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
+  --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 24px -12px rgba(15, 23, 42, 0.10);
+  --shadow-page: 0 1px 2px rgba(15, 23, 42, 0.05), 0 18px 40px -18px rgba(15, 23, 42, 0.22);
+  --r-card: 18px;
+}
 * { box-sizing: border-box; }
-html, body { margin: 0; min-height: 100%; background: var(--paper); color: var(--ink);
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; -webkit-font-smoothing: antialiased; }
-body { padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
-#app { max-width: 1000px; margin: 0 auto; padding: 0.8rem 0.8rem 2rem; }
-h1 { font-size: clamp(1.4rem, 5.5vw, 1.9rem); font-weight: 800; margin: 0.2rem 0; line-height: 1.2; text-align: center; }
-.sub { color: var(--turkish); font-size: 1.05rem; margin: 0 0 0.8rem; font-weight: 600; text-align: center; }
+html { -webkit-text-size-adjust: 100%; }
+html, body { margin: 0; min-height: 100%; background: var(--bg); color: var(--ink); }
+body {
+  font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-feature-settings: "cv11", "ss01";
+  -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  line-height: 1.45;
+}
+button, a { font: inherit; -webkit-tap-highlight-color: transparent; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+svg { flex: none; display: block; }
 
-.week-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; margin: 0.2rem 0 0.8rem; position: sticky; top: 0; z-index: 5;
-  background: var(--paper); padding: 0.4rem 0; }
-.week-tab { border: 3px solid #d4cbb8; border-radius: 14px; background: #fffef9; padding: 0.6rem 0.4rem; cursor: pointer;
-  text-align: center; font: inherit; box-shadow: var(--btn-shadow); min-height: 64px; }
-.week-tab .wk { display: block; font-size: 0.9rem; color: #666; font-weight: 700; }
-.week-tab .nm { display: block; font-size: clamp(1.05rem, 4.5vw, 1.3rem); font-weight: 800; }
-.week-tab[aria-selected="true"] { border-color: #f0b400; background: #fff3c4; }
+/* Top bar */
+.topbar { position: sticky; top: 0; z-index: 10; background: rgba(247, 246, 242, 0.82);
+  -webkit-backdrop-filter: saturate(180%) blur(14px); backdrop-filter: saturate(180%) blur(14px);
+  border-bottom: 1px solid var(--line); }
+.topbar-in { max-width: 960px; margin: 0 auto; padding: 12px 24px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.brand-mark { width: 30px; height: 30px; border-radius: 9px; background: var(--ink); color: #fff; display: grid; place-items: center; }
+.brand-mark svg { width: 16px; height: 16px; }
+.brand-text { display: flex; flex-direction: column; line-height: 1.15; }
+.brand-text b { font-size: 14.5px; font-weight: 600; letter-spacing: -0.01em; }
+.brand-text span { font-size: 12px; color: var(--muted); margin-top: 1px; }
 
-button, a.btn { border: none; border-radius: 14px; font: inherit; font-weight: 700; cursor: pointer; box-shadow: var(--btn-shadow); text-decoration: none; }
-.btn-play { background: linear-gradient(180deg, #ffd54a, #f0b400); color: #1a1a1a; min-height: 64px; font-size: 1.3rem; padding: 0.6rem 1rem; flex: 2 1 200px; }
-.btn-play.playing { background: #fff; border: 2px solid #c89400; }
-.btn-sec { background: #fff; border: 2px solid #ccc4b0; padding: 0.6rem 1rem; font-size: 1.05rem; color: #1a1a1a; min-height: 52px;
-  display: inline-flex; align-items: center; justify-content: center; text-align: center; }
+.week-tabs { display: flex; gap: 2px; padding: 3px; background: rgba(15, 23, 42, 0.05); border-radius: 12px;
+  overflow-x: auto; scrollbar-width: none; max-width: 100%; }
+.week-tabs::-webkit-scrollbar { display: none; }
+.week-tab { border: 0; background: transparent; color: var(--muted); border-radius: 9px; padding: 7px 14px;
+  font-size: 13.5px; font-weight: 500; white-space: nowrap; display: inline-flex; gap: 6px; align-items: baseline;
+  transition: background .15s ease, color .15s ease, box-shadow .15s ease; }
+.week-tab .wk { color: var(--faint); font-variant-numeric: tabular-nums; }
+.week-tab .nm { font-weight: 600; }
+.week-tab:hover { color: var(--ink); }
+.week-tab[aria-selected="true"] { background: #fff; color: var(--ink); box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08), 0 0 0 1px rgba(15, 23, 42, 0.04); }
+.week-tab[aria-selected="true"] .wk { color: var(--accent); }
 
-.player { background: #fffef9; border: 2px solid #e3dccb; border-radius: 16px; padding: 0.8rem; margin-bottom: 1rem; }
-.player h2 { margin: 0 0 0.6rem; font-size: 1.1rem; color: var(--section); text-align: center; }
-.player-row { display: flex; flex-wrap: wrap; gap: 0.6rem; }
-.tempo { display: flex; border: 2px solid #ccc4b0; border-radius: 14px; overflow: hidden; flex: 1 1 200px; background: #fff; }
-.tempo button { flex: 1; border-radius: 0; box-shadow: none; background: transparent; font-size: 1.05rem; min-height: 52px; padding: 0.4rem; }
-.tempo button[aria-pressed="true"] { background: #fff3c4; }
-.lines-title { margin: 0.9rem 0 0.3rem; font-weight: 700; font-size: 0.98rem; color: #444; }
-.group-label { color: var(--section); font-weight: 700; margin: 0.5rem 0 0.3rem; font-size: 0.95rem; }
-.line-btns { display: flex; flex-direction: column; gap: 0.4rem; }
-.line-btn { background: #fff; border: 2px solid #ddd5c4; border-radius: 12px; box-shadow: none; text-align: left; padding: 0.55rem 0.8rem;
-  font-size: 1.02rem; font-weight: 600; min-height: 46px; display: flex; gap: 0.6rem; align-items: center; }
-.line-btn .n { color: #888; font-weight: 700; min-width: 1.2em; }
-.line-btn .tr { color: var(--turkish); font-weight: 600; }
-.line-btn.playing { background: #fff3c4; border-color: #f0b400; }
+#app { max-width: 960px; margin: 0 auto; padding: 36px 24px 64px; }
 
-.actions { display: flex; flex-wrap: wrap; gap: 0.6rem; margin: 0.8rem 0 1rem; }
-.actions > * { flex: 1 1 220px; min-height: 60px; font-size: 1.15rem; }
-.btn-dl { background: linear-gradient(180deg, #ffd54a, #f0b400); color: #1a1a1a; display: inline-flex; align-items: center; justify-content: center; }
+/* Week heading */
+.week-head { margin: 0 0 22px; }
+.eyebrow { margin: 0 0 8px; font-size: 12.5px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); }
+h1 { margin: 0; font-size: clamp(26px, 4.4vw, 36px); font-weight: 700; letter-spacing: -0.028em; line-height: 1.15; }
+.sub { margin: 8px 0 0; color: var(--muted); font-size: 16px; font-weight: 400; }
 
-.tab-pages { display: flex; flex-direction: column; gap: 1rem; }
-.tab-page { display: block; width: 100%; max-width: 100%; height: auto; background: #fff; border: 1px solid #e3dccb; }
-.hint { text-align: center; color: #555; font-size: 0.95rem; margin: 0.3rem 0 0.8rem; }
+/* Player card */
+.player { background: var(--card); border: 1px solid var(--line); border-radius: var(--r-card); box-shadow: var(--shadow-card); overflow: hidden; }
+.player-bar { display: flex; align-items: center; gap: 12px; padding: 16px 18px; flex-wrap: wrap; }
+.btn-play { display: inline-flex; align-items: center; justify-content: center; gap: 10px; height: 46px; padding: 0 20px 0 16px;
+  border: 0; border-radius: 12px; background: var(--accent); color: #fff; font-size: 15px; font-weight: 600; letter-spacing: -0.005em;
+  box-shadow: 0 1px 2px rgba(29, 78, 216, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  transition: background .15s ease, transform .08s ease; min-width: 200px; }
+.btn-play:hover { background: var(--accent-hover); }
+.btn-play:active { transform: translateY(1px); }
+.btn-play .ico { width: 18px; height: 18px; display: grid; place-items: center; }
+.btn-play.playing { background: var(--ink); box-shadow: 0 1px 2px rgba(15, 23, 42, 0.25); }
+.btn-play.playing:hover { background: #000; }
+
+.status { display: inline-flex; align-items: center; gap: 8px; height: 30px; padding: 0 12px 0 10px; border-radius: 999px;
+  font-size: 13px; font-weight: 500; color: var(--muted); background: transparent; transition: background .2s, color .2s; }
+.status .eq { display: inline-flex; align-items: flex-end; gap: 2px; width: 14px; height: 12px; }
+.status .eq i { flex: 1; background: currentColor; border-radius: 1px; height: 35%; opacity: .55; }
+.status.on { background: var(--accent-soft); color: var(--accent); }
+.status.on .eq i { opacity: 1; animation: eq .9s ease-in-out infinite; }
+.status.on .eq i:nth-child(2) { animation-delay: -.3s; }
+.status.on .eq i:nth-child(3) { animation-delay: -.6s; }
+.status.on .eq i:nth-child(4) { animation-delay: -.15s; }
+@keyframes eq { 0%, 100% { height: 30%; } 50% { height: 100%; } }
+@media (prefers-reduced-motion: reduce) { .status.on .eq i { animation: none; height: 70%; } }
+
+.spacer { flex: 1 1 auto; }
+
+.tempo { display: inline-flex; gap: 2px; padding: 3px; background: rgba(15, 23, 42, 0.05); border-radius: 11px; }
+.tempo button { border: 0; background: transparent; color: var(--muted); border-radius: 8px; height: 34px; padding: 0 14px;
+  font-size: 13.5px; font-weight: 500; transition: background .15s, color .15s; }
+.tempo button:hover { color: var(--ink); }
+.tempo button[aria-pressed="true"] { background: #fff; color: var(--ink); font-weight: 600; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08), 0 0 0 1px rgba(15, 23, 42, 0.04); }
+
+.tool-row { display: flex; align-items: center; gap: 6px; padding: 10px 12px; border-top: 1px solid var(--line); background: #FCFCFA; flex-wrap: wrap; }
+.tool-label { font-size: 12.5px; font-weight: 500; color: var(--faint); padding: 0 6px; }
+.btn-tool { display: inline-flex; align-items: center; gap: 7px; height: 34px; padding: 0 11px; border-radius: 9px; border: 1px solid transparent;
+  background: transparent; color: #3B4150; font-size: 13.5px; font-weight: 500; text-decoration: none; transition: background .15s, border-color .15s, color .15s; }
+.btn-tool svg { width: 16px; height: 16px; color: var(--muted); }
+.btn-tool:hover { background: #fff; border-color: var(--line-strong); color: var(--ink); }
+.btn-tool.primary { color: var(--accent); }
+.btn-tool.primary svg { color: var(--accent); }
+.btn-tool.primary:hover { background: var(--accent-soft); border-color: transparent; }
+
+/* Line-by-line */
+.lines-wrap { border-top: 1px solid var(--line); padding: 18px 18px 18px; }
+.lines-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 0 2px 12px; }
+.lines-title { margin: 0; font-size: 14.5px; font-weight: 600; letter-spacing: -0.01em; }
+.lines-hint { margin: 0; font-size: 13px; color: var(--faint); }
+#lines { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.line-group { border: 1px solid var(--line); border-radius: 14px; padding: 6px; background: #FCFCFA; }
+.group-label { margin: 0; padding: 6px 10px 6px; font-size: 11.5px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.line-btns { display: flex; flex-direction: column; gap: 1px; }
+.line-btn { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; border: 0; background: transparent;
+  border-radius: 9px; padding: 8px 10px; min-height: 42px; color: var(--ink); font-size: 14.5px; font-weight: 500; line-height: 1.35;
+  transition: background .12s ease; }
+.line-btn:hover { background: rgba(15, 23, 42, 0.04); }
+.line-btn .ico { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: #fff; color: var(--accent);
+  border: 1px solid var(--line-strong); flex: none; transition: background .12s, color .12s, border-color .12s; }
+.line-btn .ico svg { width: 11px; height: 11px; margin-left: 1px; }
+.line-btn .ico .stop { display: none; margin-left: 0; }
+.line-btn:hover .ico { border-color: rgba(29, 78, 216, 0.35); }
+.line-btn .txt { min-width: 0; }
+.line-btn .tr { color: var(--muted); font-weight: 400; }
+.line-btn .tr::before { content: "·"; margin: 0 5px 0 3px; color: var(--faint); }
+.line-btn.playing { background: var(--accent-soft); color: #16379E; }
+.line-btn.playing .tr { color: #3E5BB5; }
+.line-btn.playing .ico { background: var(--accent); border-color: var(--accent); color: #fff; }
+.line-btn.playing .ico .play { display: none; }
+.line-btn.playing .ico .stop { display: block; }
+
+/* Sheets */
+.sheets-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 44px 2px 16px; }
+.sheets-head h2 { margin: 0; font-size: 18px; font-weight: 600; letter-spacing: -0.015em; }
+.sheets-head p { margin: 0; font-size: 13.5px; color: var(--faint); }
+.tab-pages { display: flex; flex-direction: column; gap: 36px; }
+.sheet { margin: 0; }
+.sheet-label { display: flex; align-items: center; gap: 8px; margin: 0 4px 10px; font-size: 13px; font-weight: 500; color: var(--muted); font-variant-numeric: tabular-nums; }
+.sheet-label .kind { color: var(--ink); font-weight: 600; }
+.sheet-label .sep { color: #C3C6CC; }
+.sheet-frame { display: block; border-radius: 12px; overflow: hidden; background: #fff; border: 1px solid var(--line);
+  box-shadow: var(--shadow-page); line-height: 0; transition: box-shadow .2s ease; }
+.sheet-frame:hover { box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06), 0 24px 48px -18px rgba(15, 23, 42, 0.28); }
+.tab-page { display: block; width: 100%; max-width: 100%; height: auto; background: #fff; }
+
+@media (max-width: 760px) {
+  .topbar-in { flex-direction: column; align-items: stretch; gap: 10px; padding: 10px 16px 10px; }
+  .brand { padding: 0 2px; }
+  .week-tabs { align-self: stretch; }
+  .week-tab { flex: 1 0 auto; justify-content: center; }
+  #app { padding: 24px 16px 48px; }
+  .week-head { margin-bottom: 18px; }
+  #lines { grid-template-columns: 1fr; }
+  .sheets-head { margin-top: 34px; }
+  .tab-pages { gap: 28px; }
+}
+@media (max-width: 640px) {
+  .sheets-head { flex-direction: column; align-items: flex-start; gap: 2px; }
+}
+@media (max-width: 520px) {
+  .player-bar { padding: 14px; gap: 10px; }
+  .btn-play { flex: 1 1 100%; }
+  .status { flex: 0 1 auto; padding-left: 4px; }
+  .tempo { order: 2; flex: 1 1 100%; }
+  .tempo button { flex: 1; }
+  .status { order: 3; margin: 0 auto; }
+  .spacer { display: none; }
+  .tool-row { padding: 8px; }
+  .tool-label { display: none; }
+  .btn-tool { flex: 1 1 auto; justify-content: center; padding: 0 8px; }
+  .lines-wrap { padding: 14px 10px 12px; }
+  .lines-head { margin: 0 6px 10px; }
+  .lines-hint { display: none; }
+}
 
 @media print {
   @page { size: A4 portrait; margin: 8mm; }
-  body { background: white; }
+  html, body { background: white; }
   .no-print { display: none !important; }
   #app { max-width: none; padding: 0; }
   .tab-pages { gap: 0; }
+  .sheet-frame { border: none; border-radius: 0; box-shadow: none; }
   .tab-page { border: none; break-after: page; page-break-after: always; max-height: 278mm; object-fit: contain; }
   .tab-page:last-child { break-after: auto; page-break-after: auto; }
 }
 </style>
 </head>
 <body>
+<header class="topbar no-print">
+  <div class="topbar-in">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5" fill="currentColor" stroke="none"/><circle cx="16.5" cy="16" r="2.5" fill="currentColor" stroke="none"/></svg></span>
+      <span class="brand-text"><b>Гитара</b><span>Уроки по неделям</span></span>
+    </div>
+    <nav class="week-tabs" role="tablist" aria-label="Недели">
+      <button type="button" class="week-tab" role="tab" data-week="0"><span class="wk">Неделя 1</span><span aria-hidden="true">·</span><span class="nm">Кузнечик</span></button>
+      <button type="button" class="week-tab" role="tab" data-week="1"><span class="wk">Неделя 2</span><span aria-hidden="true">·</span><span class="nm">Jingle Bells</span></button>
+    </nav>
+  </div>
+</header>
 <div id="app">
-  <nav class="week-tabs no-print" role="tablist" aria-label="Недели">
-    <button type="button" class="week-tab" role="tab" data-week="0"><span class="wk">Неделя 1</span><span class="nm">Кузнечик</span></button>
-    <button type="button" class="week-tab" role="tab" data-week="1"><span class="wk">Неделя 2</span><span class="nm">Jingle Bells</span></button>
-  </nav>
-  <h1 id="title" class="no-print"></h1>
-  <p id="sub" class="sub no-print"></p>
+  <div class="week-head no-print">
+    <p class="eyebrow" id="eyebrow"></p>
+    <h1 id="title"></h1>
+    <p id="sub" class="sub"></p>
+  </div>
 
   <section class="player no-print" aria-label="Послушать">
-    <h2>Послушай, как должно звучать</h2>
-    <div class="player-row">
-      <button type="button" id="btn-play" class="btn-play">&#9654; Играть всю песню</button>
+    <div class="player-bar">
+      <button type="button" id="btn-play" class="btn-play"></button>
+      <div class="status" id="status" aria-live="polite"><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="status-text">Готово к прослушиванию</span></div>
+      <span class="spacer"></span>
       <div class="tempo" role="group" aria-label="Темп">
         <button type="button" data-speed="0.7">Медленно</button>
         <button type="button" data-speed="1" aria-pressed="true">Обычно</button>
       </div>
     </div>
-    <p class="lines-title">Или послушай одну строчку:</p>
-    <div id="lines"></div>
+    <div class="tool-row">
+      <span class="tool-label">Для печати</span>
+      <a id="btn-pdf" class="btn-tool primary" download href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="m7 10.5 5 5 5-5"/><path d="M5 19h14"/></svg>Скачать PDF</a>
+      <button type="button" id="btn-print" class="btn-tool"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 8V4h10v4"/><rect x="4" y="8" width="16" height="8" rx="2"/><path d="M7 14h10v6H7z"/></svg>Распечатать</button>
+      <a id="btn-pdf-open" class="btn-tool" target="_blank" rel="noopener" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6"/><path d="M20 4 11 13"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>Открыть PDF для печати</a>
+    </div>
+    <div class="lines-wrap">
+      <div class="lines-head">
+        <p class="lines-title">Послушать по строчкам</p>
+        <p class="lines-hint">Нажми на строчку, чтобы услышать её. Нажми ещё раз, чтобы остановить.</p>
+      </div>
+      <div id="lines"></div>
+    </div>
   </section>
 
-  <div class="actions no-print">
-    <a id="btn-pdf" class="btn btn-dl" download href="#">Скачать PDF</a>
-    <button type="button" id="btn-print" class="btn-sec">Распечатать</button>
-    <a id="btn-pdf-open" class="btn-sec" target="_blank" rel="noopener" href="#">Открыть PDF для печати</a>
+  <div class="sheets-head no-print">
+    <h2>Ноты для печати</h2>
+    <p>Нажми на страницу, чтобы открыть её крупно</p>
   </div>
   <div id="pages" class="tab-pages"></div>
 </div>
 <script>
 // Каждая неделя описана в WEEKS. Чтобы добавить неделю, добавь объект в WEEKS и картинки в tabs/.
 const WEEKS = [{"id":"week1","tab":"Неделя 1","name":"Кузнечик","title":"Неделя 1 · В траве сидел кузнечик","sub":"Çimende bir çekirge","beat":0.625,"pages":[{"src":"tabs/p1.png","alt":"Кузнечик: табы, мелодия на 1-й струне с басом"},{"src":"tabs/p2.png","alt":"Кузнечик: текст, куплеты 1 и 2, русский и турецкий"},{"src":"tabs/p3.png","alt":"Кузнечик: текст, куплеты 3 и 4, русский и турецкий"}],"pdf":"tabs/kuznechik_tab_s1.pdf","pdfname":"kuznechik_tab_s1.pdf","lines":[{"ru":"В траве сидел кузнечик,","tr":"Çimende bir çekirge,","pas":0,"events":[{"mel":[1,5],"bass":[5,0],"dur":1},{"mel":[1,0],"bass":null,"dur":1},{"mel":[1,5],"bass":null,"dur":1},{"mel":[1,0],"bass":null,"dur":1},{"mel":[1,5],"bass":null,"dur":1},{"mel":[1,4],"bass":[6,0],"dur":1},{"mel":[1,4],"bass":null,"dur":2}],"gap_after":0,"label":"В траве сидел кузнечик,"},{"ru":"В траве сидел кузнечик,","tr":"Çimende bir çekirge,","pas":0,"events":[{"mel":[1,4],"bass":[6,0],"dur":1},{"mel":[1,0],"bass":null,"dur":1},{"mel":[1,4],"bass":null,"dur":1},{"mel":[1,0],"bass":null,"dur":1},{"mel":[1,4],"bass":null,"dur":1},{"mel":[1,5],"bass":[5,0],"dur":1},{"mel":[1,5],"bass":null,"dur":2}],"gap_after":0,"label":"В траве сидел кузнечик,"},{"ru":"Совсем как огуречик,","tr":"Tıpkı bir salatalık,","pas":0,"events":[{"mel":[1,5],"bass":[5,0],"dur":1},{"mel":[1,7],"bass":null,"dur":1},{"mel":[1,7],"bass":null,"dur":1},{"mel":[1,7],"bass":null,"dur":1},{"mel":[1,7],"bass":null,"dur":1},{"mel":[1,8],"bass":null,"dur":1},{"mel":[1,8],"bass":null,"dur":1},{"mel":[1,8],"bass":null,"dur":1}],"gap_after":0,"label":"Совсем как огуречик,"},{"ru":"Зелёненький он был.","tr":"Yemyeşildi rengi.","pas":0,"events":[{"mel":[1,8],"bass":[5,0],"dur":1},{"mel":[1,7],"bass":null,"dur":1},{"mel":[1,5],"bass":null,"dur":1},{"mel":[1,4],"bass":[6,0],"dur":1},{"mel":[1,5],"bass":[5,0],"dur":1},{"mel":[1,5],"bass":null,"dur":3}],"gap_after":0,"label":"Зелёненький он был."},{"ru":"Представьте себе, представьте себе,","tr":"Düşünün hele, düşünün hele,","pas":0,"events":[{"mel":[1,5],"bass":[5,0],"dur":1},{"mel":[1,7],"bass":null,"dur":1},{"mel":[1,7],"bass":null,"dur":0.5},{"mel":[1,7],"bass":null,"dur":0.5},{"mel":[1,7],"bass":null,"dur":1},{"mel":[1,7],"bass":null,"dur":1},{"mel":[1,8],"bass":null,"dur":1},{"mel":[1,8],"bass":null,"dur":0.5},{"mel":[1,8],"bass":null,"dur":0.5},{"mel":[1,8],"bass":null,"dur":1}],"gap_after":0,"label":"Представьте себе, представьте себе,"},{"ru":"Совсем как огуречик.","tr":"Tıpkı bir salatalık.","pas":0,"events":[{"mel":[1,8],"bass":[5,0],"dur":1},{"mel":[1,8],"bass":null,"dur":1},{"mel":[1,7],"bass":null,"dur":1},{"mel":[1,5],"bass":null,"dur":1},{"mel":[1,4],"bass":[6,0],"dur":1},{"mel":[1,5],"bass":[5,0],"dur":1},{"mel":[1,5],"bass":null,"dur":2}],"gap_after":0,"label":"Совсем как огуречик."},{"ru":"Представьте себе, представьте себе,","tr":"Düşünün hele, düşünün hele,","pas":0,"events":[{"mel":[1,5],"bass":[5,0],"dur":1},{"mel":[1,7],"bass":null,"dur":1},{"mel":[1,7],"bass":null,"dur":0.5},{"mel":[1,7],"bass":null,"dur":0.5},{"mel":[1,7],"bass":null,"dur":1},{"mel":[1,7],"bass":null,"dur":1},{"mel":[1,8],"bass":null,"dur":1},{"mel":[1,8],"bass":null,"dur":0.5},{"mel":[1,8],"bass":null,"dur":0.5},{"mel":[1,8],"bass":null,"dur":1}],"gap_after":0,"label":"Представьте себе, представьте себе,"},{"ru":"Зелёненький он был.","tr":"Yemyeşildi rengi.","pas":0,"events":[{"mel":[1,8],"bass":[5,0],"dur":1},{"mel":[1,7],"bass":null,"dur":1},{"mel":[1,5],"bass":null,"dur":1},{"mel":[1,4],"bass":[6,0],"dur":1},{"mel":[1,5],"bass":[5,0],"dur":1},{"mel":[1,5],"bass":null,"dur":4}],"gap_after":2,"label":"Зелёненький он был."},{"ru":"Он ел одну лишь травку,","tr":"Sadece ot yerdi o,","pas":1,"events":[{"mel":[1,5],"bass":[5,0],"dur":1},{"mel":[1,0],"bass":null,"dur":1},{"mel":[1,5],"bass":null,"dur":1},{"mel":[1,0],"bass":null,"dur":1},{"mel":[1,5],"bass":null,"dur":1},{"mel":[1,4],"bass":[6,0],"dur":1},{"mel":[1,4],"bass":null,"dur":2}],"gap_after":0,"label":"Он ел одну лишь травку,"},{"ru":"Он ел одну лишь травку,","tr":"Sadece ot yerdi o,","pas":1,"events":[{"mel":[1,4],"bass":[6,0],"dur":1},{"mel":[1,0],"bass":null,"dur":1},{"mel":[1,4],"bass":null,"dur":1},{"mel":[1,0],"bass":null,"dur":1},{"mel":[1,4],"bass":null,"dur":1},{"mel":[1,5],"bass":[5,0],"dur":1},{"mel":[1,5],"bass":null,"dur":2}],"gap_after":0,"label":"Он ел одну лишь травку,"},{"ru":"Не трогал и козявку","tr":"Böceğe dokunmazdı,","pas":1,"events":[{"mel":[1,5],"bass":[5,0],"dur":1},{"mel":[1,7],"bass":null,"dur":1},{"mel":[1,7],"bass":null,"dur":1},{"mel":[1,7],"bass":null,"dur":1},{"mel":[1,7],"bass":null,"dur":1},{"mel":[1,8],"bass":null,"dur":1},{"mel":[1,8],"bass":null,"dur":1},{"mel":[1,8],"bass":null,"dur":1}],"gap_after":0,"label":"Не трогал и козявку"},{"ru":"И с мухами дружил.","tr":"Sineklerle dosttu.","pas":1,"events":[{"mel":[1,8],"bass":[5,0],"dur":1},{"mel":[1,7],"bass":null,"dur":1},{"mel":[1,5],"bass":null,"dur":1},{"mel":[1,4],"bass":[6,0],"dur":1},{"mel":[1,5],"bass":[5,0],"dur":1},{"mel":[1,5],"bass":null,"dur":3}],"gap_after":0,"label":"И с мухами дружил."},{"ru":"Представьте себе, представьте себе,","tr":"Düşünün hele, düşünün hele,","pas":1,"events":[{"mel":[1,5],"bass":[5,0],"dur":1},{"mel":[1,7],"bass":null,"dur":1},{"mel":[1,7],"bass":null,"dur":0.5},{"mel":[1,7],"bass":null,"dur":0.5},{"mel":[1,7],"bass":null,"dur":1},{"mel":[1,7],"bass":null,"dur":1},{"mel":[1,8],"bass":null,"dur":1},{"mel":[1,8],"bass":null,"dur":0.5},{"mel":[1,8],"bass":null,"dur":0.5},{"mel":[1,8],"bass":null,"dur":1}],"gap_after":0,"label":"Представьте себе, представьте себе,"},{"ru":"Не трогал и козявку.","tr":"Böceğe dokunmazdı.","pas":1,"events":[{"mel":[1,8],"bass":[5,0],"dur":1},{"mel":[1,8],"bass":null,"dur":1},{"mel":[1,7],"bass":null,"dur":1},{"mel":[1,5],"bass":null,"dur":1},{"mel":[1,4],"bass":[6,0],"dur":1},{"mel":[1,5],"bass":[5,0],"dur":1},{"mel":[1,5],"bass":null,"dur":2}],"gap_after":0,"label":"Не трогал и козявку."},{"ru":"Представьте себе, представьте себе,","tr":"Düşünün hele, düşünün hele,","pas":1,"events":[{"mel":[1,5],"bass":[5,0],"dur":1},{"mel":[1,7],"bass":null,"dur":1},{"mel":[1,7],"bass":null,"dur":0.5},{"mel":[1,7],"bass":null,"dur":0.5},{"mel":[1,7],"bass":null,"dur":1},{"mel":[1,7],"bass":null,"dur":1},{"mel":[1,8],"bass":null,"dur":1},{"mel":[1,8],"bass":null,"dur":0.5},{"mel":[1,8],"bass":null,"dur":0.5},{"mel":[1,8],"bass":null,"dur":1}],"gap_after":0,"label":"Представьте себе, представьте себе,"},{"ru":"И с мухами дружил.","tr":"Sineklerle dosttu.","pas":1,"events":[{"mel":[1,8],"bass":[5,0],"dur":1},{"mel":[1,7],"bass":null,"dur":1},{"mel":[1,5],"bass":null,"dur":1},{"mel":[1,4],"bass":[6,0],"dur":1},{"mel":[1,5],"bass":[5,0],"dur":1},{"mel":[1,5],"bass":null,"dur":4}],"gap_after":0,"label":"И с мухами дружил."}],"groups":[{"name":"Куплет 1","from":0,"to":3},{"name":"Припев","from":4,"to":7},{"name":"Куплет 2","from":8,"to":11},{"name":"Припев","from":12,"to":15}]},{"id":"week2","tab":"Неделя 2","name":"Jingle Bells","title":"Неделя 2 · Jingle Bells","sub":"Тональность ля мажор · English","beat":0.5,"pages":[{"src":"tabs/jingle_bells_p1.png","alt":"Jingle Bells: табы с басом"},{"src":"tabs/jingle_bells_p2.png","alt":"Jingle Bells: текст, английский и русский перевод"}],"pdf":"tabs/jingle_bells_tab.pdf","pdfname":"jingle_bells_tab.pdf","lines":[{"label":"Dashing through the snow, in a one-horse open sleigh,","section":"verse","events":[{"mel":[4,2],"bass":[5,0],"dur":0.5},{"mel":[2,2],"bass":null,"dur":0.5},{"mel":[2,0],"bass":null,"dur":0.5},{"mel":[3,2],"bass":null,"dur":0.5},{"mel":[4,2],"bass":[5,0],"dur":1.5},{"mel":[4,2],"bass":null,"dur":0.25},{"mel":[4,2],"bass":null,"dur":0.25},{"mel":[4,2],"bass":[5,0],"dur":0.5},{"mel":[2,2],"bass":null,"dur":0.5},{"mel":[2,0],"bass":null,"dur":0.5},{"mel":[3,2],"bass":null,"dur":0.5},{"mel":[4,4],"bass":[5,0],"dur":2.0}],"gap_after":0},{"label":"O'er the fields we go, laughing all the way.","section":"verse","events":[{"mel":[4,4],"bass":null,"dur":0.5},{"mel":[2,3],"bass":null,"dur":0.5},{"mel":[2,2],"bass":null,"dur":0.5},{"mel":[2,0],"bass":null,"dur":0.5},{"mel":[3,1],"bass":[6,0],"dur":1.5},{"rest":true,"dur":0.25},{"mel":[3,1],"bass":null,"dur":0.25},{"mel":[1,0],"bass":[6,0],"dur":0.5},{"mel":[1,0],"bass":null,"dur":0.5},{"mel":[2,3],"bass":null,"dur":0.5},{"mel":[2,0],"bass":null,"dur":0.5},{"mel":[2,2],"bass":[5,0],"dur":1.5},{"rest":true,"dur":0.25},{"mel":[4,2],"bass":null,"dur":0.25}],"gap_after":0},{"label":"Bells on bobtails ring, making spirits bright,","section":"verse","events":[{"mel":[4,2],"bass":[5,0],"dur":0.5},{"mel":[2,2],"bass":null,"dur":0.5},{"mel":[2,0],"bass":null,"dur":0.5},{"mel":[3,2],"bass":null,"dur":0.5},{"mel":[4,2],"bass":[5,0],"dur":1.5},{"rest":true,"dur":0.25},{"mel":[4,2],"bass":null,"dur":0.25},{"mel":[4,2],"bass":[5,0],"dur":0.5},{"mel":[2,2],"bass":null,"dur":0.5},{"mel":[2,0],"bass":null,"dur":0.5},{"mel":[3,2],"bass":null,"dur":0.5},{"mel":[4,4],"bass":[5,0],"dur":1.5},{"rest":true,"dur":0.25},{"mel":[4,4],"bass":null,"dur":0.25}],"gap_after":0},{"label":"What fun it is to ride and sing a sleighing song tonight!","section":"verse","events":[{"mel":[4,4],"bass":null,"dur":0.5},{"mel":[2,3],"bass":null,"dur":0.5},{"mel":[2,2],"bass":null,"dur":0.5},{"mel":[2,0],"bass":null,"dur":0.5},{"mel":[1,0],"bass":[5,0],"dur":0.5},{"mel":[1,0],"bass":null,"dur":0.5},{"mel":[1,0],"bass":null,"dur":0.5},{"mel":[1,0],"bass":null,"dur":0.5},{"mel":[1,2],"bass":[6,0],"dur":0.5},{"mel":[1,0],"bass":null,"dur":0.5},{"mel":[2,3],"bass":null,"dur":0.5},{"mel":[2,0],"bass":null,"dur":0.5},{"mel":[3,2],"bass":[5,0],"dur":1.0},{"mel":[1,0],"bass":null,"dur":1.0}],"gap_after":0},{"label":"Jingle bells, jingle bells, jingle all the way!","section":"chorus","events":[{"mel":[2,2],"bass":[5,0],"dur":0.5},{"mel":[2,2],"bass":null,"dur":0.5},{"mel":[2,2],"bass":null,"dur":1.0},{"mel":[2,2],"bass":[5,0],"dur":0.5},{"mel":[2,2],"bass":null,"dur":0.5},{"mel":[2,2],"bass":null,"dur":1.0},{"mel":[2,2],"bass":[5,0],"dur":0.5},{"mel":[1,0],"bass":null,"dur":0.5},{"mel":[3,2],"bass":null,"dur":0.75},{"mel":[2,0],"bass":null,"dur":0.25},{"mel":[2,2],"bass":[5,0],"dur":2.0}],"gap_after":0},{"label":"Oh, what fun it is to ride in a one-horse open sleigh!","section":"chorus","events":[{"mel":[2,3],"bass":[4,0],"dur":0.5},{"mel":[2,3],"bass":null,"dur":0.5},{"mel":[2,3],"bass":null,"dur":0.75},{"mel":[2,3],"bass":null,"dur":0.25},{"mel":[2,3],"bass":[5,0],"dur":0.5},{"mel":[2,2],"bass":null,"dur":0.5},{"mel":[2,2],"bass":null,"dur":0.5},{"mel":[2,2],"bass":null,"dur":0.25},{"mel":[2,2],"bass":null,"dur":0.25},{"mel":[2,2],"bass":null,"dur":0.5},{"mel":[2,0],"bass":null,"dur":0.5},{"mel":[2,0],"bass":null,"dur":0.5},{"mel":[2,2],"bass":null,"dur":0.5},{"mel":[2,0],"bass":[6,0],"dur":1.0},{"mel":[1,0],"bass":null,"dur":1.0}],"gap_after":0},{"label":"Jingle bells, jingle bells, jingle all the way!","section":"chorus","events":[{"mel":[2,2],"bass":[5,0],"dur":0.5},{"mel":[2,2],"bass":null,"dur":0.5},{"mel":[2,2],"bass":null,"dur":1.0},{"mel":[2,2],"bass":[5,0],"dur":0.5},{"mel":[2,2],"bass":null,"dur":0.5},{"mel":[2,2],"bass":null,"dur":1.0},{"mel":[2,2],"bass":[5,0],"dur":0.5},{"mel":[1,0],"bass":null,"dur":0.5},{"mel":[3,2],"bass":null,"dur":0.75},{"mel":[2,0],"bass":null,"dur":0.25},{"mel":[2,2],"bass":[5,0],"dur":2.0}],"gap_after":0},{"label":"Oh, what fun it is to ride in a one-horse open sleigh!","section":"chorus","events":[{"mel":[2,3],"bass":[4,0],"dur":0.5},{"mel":[2,3],"bass":null,"dur":0.5},{"mel":[2,3],"bass":null,"dur":0.75},{"mel":[2,3],"bass":null,"dur":0.25},{"mel":[2,3],"bass":[5,0],"dur":0.5},{"mel":[2,2],"bass":null,"dur":0.5},{"mel":[2,2],"bass":null,"dur":0.5},{"mel":[2,2],"bass":null,"dur":0.25},{"mel":[2,2],"bass":null,"dur":0.25},{"mel":[1,0],"bass":[6,0],"dur":0.5},{"mel":[1,0],"bass":null,"dur":0.5},{"mel":[2,3],"bass":null,"dur":0.5},{"mel":[2,0],"bass":null,"dur":0.5},{"mel":[3,2],"bass":[5,0],"dur":1.0},{"rest":true,"dur":1.0}],"gap_after":0}],"groups":[{"name":"Куплет · Verse","from":0,"to":3},{"name":"Припев · Chorus","from":4,"to":7}]}];
-
 const OPEN = [64, 59, 55, 50, 45, 40];
 const freqOf = (s, f) => 440 * Math.pow(2, (OPEN[s - 1] + f - 69) / 12);
 let audioCtx = null, sources = [], timers = [], playingId = null, speed = 1, current = 0;
@@ -159,39 +317,51 @@ function playLines(id, lineIdxs) {
 function highlightLine(li) {
   document.querySelectorAll(".line-btn").forEach((b) => b.classList.toggle("playing", Number(b.dataset.line) === li));
 }
+const ICON_PLAY = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 2.8v10.4c0 .6.66.97 1.17.66l8.2-5.2a.78.78 0 0 0 0-1.32l-8.2-5.2A.78.78 0 0 0 4.5 2.8z" fill="currentColor"/></svg>';
+const ICON_STOP = '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3.5" y="3.5" width="9" height="9" rx="1.6" fill="currentColor"/></svg>';
 function updatePlayUI() {
   const b = document.getElementById("btn-play");
   const all = playingId === "all";
-  b.innerHTML = all ? "&#9632; Стоп" : "&#9654; Играть всю песню";
+  b.innerHTML = '<span class="ico">' + (all ? ICON_STOP : ICON_PLAY) + '</span><span>' + (all ? "Стоп" : "Играть всю песню") + '</span>';
   b.classList.toggle("playing", all);
+  const st = document.getElementById("status");
+  const on = playingId !== null;
+  st.classList.toggle("on", on);
+  st.querySelector(".status-text").textContent = !on ? "Готово к прослушиванию" : (all ? "Играет вся песня" : "Играет строчка");
   if (playingId === null || playingId === "all") {
     if (playingId === null) document.querySelectorAll(".line-btn").forEach((x) => x.classList.remove("playing"));
   }
 }
 function esc(s) { return String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
+const LINE_ICO = '<span class="ico" aria-hidden="true"><svg class="play" viewBox="0 0 16 16"><path d="M4.5 2.8v10.4c0 .6.66.97 1.17.66l8.2-5.2a.78.78 0 0 0 0-1.32l-8.2-5.2A.78.78 0 0 0 4.5 2.8z" fill="currentColor"/></svg><svg class="stop" viewBox="0 0 16 16"><rect x="3.5" y="3.5" width="9" height="9" rx="1.6" fill="currentColor"/></svg></span>';
 
 function renderWeek(i) {
   stopAll();
   current = i;
   const w = WEEKS[i];
   document.querySelectorAll(".week-tab").forEach((b) => b.setAttribute("aria-selected", Number(b.dataset.week) === i ? "true" : "false"));
-  document.getElementById("title").textContent = w.title;
+  document.getElementById("eyebrow").textContent = w.tab;
+  document.getElementById("title").textContent = w.title.replace(/^.*?·\s*/, "");
   document.getElementById("sub").textContent = w.sub;
   document.title = w.title;
   const pdf = document.getElementById("btn-pdf");
   pdf.href = w.pdf; pdf.setAttribute("download", w.pdfname);
   document.getElementById("btn-pdf-open").href = w.pdf;
-  document.getElementById("pages").innerHTML = w.pages.map((p, k) =>
-    '<img class="tab-page" src="' + p.src + '" width="1600" height="2260" alt="' + esc(p.alt) + '"' + (k ? ' loading="lazy"' : "") + '>').join("");
+  document.getElementById("pages").innerHTML = w.pages.map((p, k) => {
+    const kind = k === 0 ? "Табы" : "Текст";
+    return '<figure class="sheet"><figcaption class="sheet-label no-print"><span>Страница ' + (k + 1) + '</span><span class="sep">·</span><span class="kind">' + kind + '</span></figcaption>' +
+      '<a class="sheet-frame" href="' + p.src + '" target="_blank" rel="noopener">' +
+      '<img class="tab-page" src="' + p.src + '" width="1600" height="2260" alt="' + esc(p.alt) + '"' + (k ? ' loading="lazy"' : "") + '></a></figure>';
+  }).join("");
   let h = "";
   w.groups.forEach((g) => {
-    h += '<p class="group-label">' + esc(g.name) + '</p><div class="line-btns">';
+    h += '<div class="line-group"><p class="group-label">' + esc(g.name) + '</p><div class="line-btns">';
     for (let li = g.from; li <= g.to; li++) {
       const L = w.lines[li];
-      h += '<button type="button" class="line-btn" data-line="' + li + '"><span class="n">&#9654;</span><span>' + esc(L.label) +
-        (L.tr ? ' <span class="tr">· ' + esc(L.tr) + '</span>' : "") + '</span></button>';
+      h += '<button type="button" class="line-btn" data-line="' + li + '">' + LINE_ICO + '<span class="txt">' + esc(L.label) +
+        (L.tr ? '<span class="tr">' + esc(L.tr) + '</span>' : "") + '</span></button>';
     }
-    h += '</div>';
+    h += '</div></div>';
   });
   document.getElementById("lines").innerHTML = h;
   document.querySelectorAll(".line-btn").forEach((b) => b.addEventListener("click", async () => {
