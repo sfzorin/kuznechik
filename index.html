@@ -3,189 +3,59 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>В траве сидел кузнечик</title>
+<title>Гитара Ильи: Кузнечик и Jingle Bells</title>
 <style>
-:root {
-  --paper: #f6f1e6;
-  --ink: #1a1a1a;
-  --section: #8d1d1d;
-  --turkish: #1e4e92;
-  --melody-blue: #1f5fbf;
-  --current: #f0b400;
-  --current-border: #c89400;
-  --done: #4a8f3a;
-  --staff: #9a9a9a;
-  --highlight-bg: #ffe08a;
-  --highlight-text: #8d1d1d;
-  --card-border: #f0b400;
-  --btn-shadow: 0 3px 0 #b8a88a;
-}
+:root { --paper: #f6f1e6; --ink: #1a1a1a; --section: #8d1d1d; --turkish: #1e4e92; --btn-shadow: 0 3px 0 #b8a88a; }
 * { box-sizing: border-box; }
-html, body {
-  margin: 0;
-  min-height: 100%;
-  background: var(--paper);
-  color: var(--ink);
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  -webkit-font-smoothing: antialiased;
-}
+html, body { margin: 0; min-height: 100%; background: var(--paper); color: var(--ink);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; -webkit-font-smoothing: antialiased; }
 body { padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
-#app { max-width: 520px; margin: 0 auto; }
-.screen { display: none; padding: 1rem 1.1rem 1.5rem; }
-.screen.active { display: block; }
+#app { max-width: 1000px; margin: 0 auto; padding: 0.8rem 0.8rem 2rem; }
+h1 { font-size: clamp(1.4rem, 5.5vw, 1.9rem); font-weight: 800; margin: 0.2rem 0; line-height: 1.2; text-align: center; }
+.sub { color: var(--turkish); font-size: 1.05rem; margin: 0 0 0.8rem; font-weight: 600; text-align: center; }
 
-.start-inner { text-align: center; padding: 0.5rem 0 1rem; }
-.hopper { width: 140px; height: auto; margin: 0 auto 0.5rem; display: block; }
-h1 { font-size: clamp(1.5rem, 6vw, 1.85rem); font-weight: 800; margin: 0.25rem 0; line-height: 1.2; }
-.subtitle-tr { color: var(--turkish); font-size: 1.05rem; margin: 0 0 1rem; font-weight: 600; }
-.reassure { font-size: 1.05rem; margin: 0.35rem 0; line-height: 1.45; }
-.reassure-tr { color: var(--turkish); font-size: 0.95rem; margin: 0 0 1.25rem; }
+.week-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; margin: 0.2rem 0 0.8rem; position: sticky; top: 0; z-index: 5;
+  background: var(--paper); padding: 0.4rem 0; }
+.week-tab { border: 3px solid #d4cbb8; border-radius: 14px; background: #fffef9; padding: 0.6rem 0.4rem; cursor: pointer;
+  text-align: center; font: inherit; box-shadow: var(--btn-shadow); min-height: 64px; }
+.week-tab .wk { display: block; font-size: 0.9rem; color: #666; font-weight: 700; }
+.week-tab .nm { display: block; font-size: clamp(1.05rem, 4.5vw, 1.3rem); font-weight: 800; }
+.week-tab[aria-selected="true"] { border-color: #f0b400; background: #fff3c4; }
 
-.mode-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 0.65rem; margin: 1rem 0; }
-.mode-card {
-  border: 3px solid #d4cbb8;
-  border-radius: 14px;
-  background: #fffef9;
-  padding: 0.85rem 0.5rem;
-  cursor: pointer;
-  text-align: center;
-  font: inherit;
-  box-shadow: var(--btn-shadow);
-}
-.mode-card.selected { border-color: var(--card-border); background: #fff9e6; }
-.mode-title { display: block; font-weight: 700; font-size: 1rem; }
-.mode-meta { display: block; font-size: 0.85rem; color: #666; margin-top: 0.2rem; }
+button, a.btn { border: none; border-radius: 14px; font: inherit; font-weight: 700; cursor: pointer; box-shadow: var(--btn-shadow); text-decoration: none; }
+.btn-play { background: linear-gradient(180deg, #ffd54a, #f0b400); color: #1a1a1a; min-height: 64px; font-size: 1.3rem; padding: 0.6rem 1rem; flex: 2 1 200px; }
+.btn-play.playing { background: #fff; border: 2px solid #c89400; }
+.btn-sec { background: #fff; border: 2px solid #ccc4b0; padding: 0.6rem 1rem; font-size: 1.05rem; color: #1a1a1a; min-height: 52px;
+  display: inline-flex; align-items: center; justify-content: center; text-align: center; }
 
-.best-line { font-size: 0.95rem; color: #555; margin: 0.5rem 0; }
+.player { background: #fffef9; border: 2px solid #e3dccb; border-radius: 16px; padding: 0.8rem; margin-bottom: 1rem; }
+.player h2 { margin: 0 0 0.6rem; font-size: 1.1rem; color: var(--section); text-align: center; }
+.player-row { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+.tempo { display: flex; border: 2px solid #ccc4b0; border-radius: 14px; overflow: hidden; flex: 1 1 200px; background: #fff; }
+.tempo button { flex: 1; border-radius: 0; box-shadow: none; background: transparent; font-size: 1.05rem; min-height: 52px; padding: 0.4rem; }
+.tempo button[aria-pressed="true"] { background: #fff3c4; }
+.lines-title { margin: 0.9rem 0 0.3rem; font-weight: 700; font-size: 0.98rem; color: #444; }
+.group-label { color: var(--section); font-weight: 700; margin: 0.5rem 0 0.3rem; font-size: 0.95rem; }
+.line-btns { display: flex; flex-direction: column; gap: 0.4rem; }
+.line-btn { background: #fff; border: 2px solid #ddd5c4; border-radius: 12px; box-shadow: none; text-align: left; padding: 0.55rem 0.8rem;
+  font-size: 1.02rem; font-weight: 600; min-height: 46px; display: flex; gap: 0.6rem; align-items: center; }
+.line-btn .n { color: #888; font-weight: 700; min-width: 1.2em; }
+.line-btn .tr { color: var(--turkish); font-weight: 600; }
+.line-btn.playing { background: #fff3c4; border-color: #f0b400; }
 
-.start-actions { display: flex; flex-direction: column; gap: 0.65rem; margin-top: 1rem; }
-.btn-primary, .btn-secondary, .btn-ghost {
-  border: none;
-  border-radius: 14px;
-  font: inherit;
-  font-weight: 700;
-  cursor: pointer;
-  box-shadow: var(--btn-shadow);
-}
-.btn-primary {
-  background: linear-gradient(180deg, #ffd54a, #f0b400);
-  color: #1a1a1a;
-  min-height: 72px;
-  font-size: 1.35rem;
-  padding: 0.75rem 1rem;
-}
-.btn-secondary {
-  background: #fff;
-  border: 2px solid #ccc4b0;
-  padding: 0.65rem 1rem;
-  font-size: 1.05rem;
-}
-.btn-ghost {
-  background: transparent;
-  box-shadow: none;
-  color: #666;
-  font-size: 0.95rem;
-  padding: 0.5rem;
-}
+.actions { display: flex; flex-wrap: wrap; gap: 0.6rem; margin: 0.8rem 0 1rem; }
+.actions > * { flex: 1 1 220px; min-height: 60px; font-size: 1.15rem; }
+.btn-dl { background: linear-gradient(180deg, #ffd54a, #f0b400); color: #1a1a1a; display: inline-flex; align-items: center; justify-content: center; }
 
-.panel { text-align: center; padding: 2rem 0.5rem; }
-.panel h2 { color: var(--section); }
-
-.practice-head { margin-bottom: 0.5rem; }
-.section-label { color: var(--section); font-weight: 700; font-size: 0.95rem; margin: 0 0 0.35rem; text-align: center; }
-.progress-row { display: flex; align-items: center; gap: 0.5rem; font-size: 0.9rem; font-weight: 600; }
-.progress-bar { flex: 1; height: 6px; background: #ddd5c4; border-radius: 4px; overflow: hidden; }
-#progress-fill { height: 100%; width: 0%; background: var(--current); transition: width 0.25s ease; }
-
-.staff-wrap { overflow-x: auto; margin: 0.5rem -0.25rem 0.75rem; -webkit-overflow-scrolling: touch; }
-.staff {
-  position: relative;
-  min-width: 100%;
-  height: clamp(150px, 38vw, 200px);
-}
-.staff svg { display: block; width: 100%; height: 100%; }
-.str-label { fill: #888; font-size: 11px; font-weight: 600; }
-.staff-line { stroke: var(--staff); stroke-width: 1.2; }
-.playhead { stroke: #c62828; stroke-width: 2; }
-.note-num { font-weight: 800; font-size: clamp(18px, 5vw, 26px); text-anchor: middle; dominant-baseline: middle; }
-.note-mel { fill: var(--ink); }
-.note-mel.done { fill: var(--done); }
-.note-bass { fill: var(--melody-blue); font-size: clamp(16px, 4.5vw, 22px); }
-.note-cur-circle { fill: var(--current); stroke: var(--current-border); stroke-width: 2; }
-
-.lyrics { text-align: center; margin: 0.5rem 0 1rem; line-height: 1.5; }
-.lyric-ru { font-size: clamp(1.2rem, 4.5vw, 1.45rem); font-weight: 700; margin: 0 0 0.35rem; }
-.lyric-tr { font-size: clamp(1rem, 3.8vw, 1.15rem); color: var(--turkish); font-weight: 600; margin: 0; }
-.syl-hi { background: var(--highlight-bg); color: var(--highlight-text); border-radius: 6px; padding: 0 0.12em; }
-
-.hint-box {
-  background: #fff9e8;
-  border: 2px solid #e8d4a0;
-  border-radius: 14px;
-  padding: 1rem;
-  margin: 0.75rem 0;
-  text-align: center;
-}
-.hint-box p { margin: 0.35rem 0; font-size: 1.05rem; }
-.hint-sketch { margin: 0.5rem auto; max-width: 200px; }
-.hint-box .btn-primary { min-height: 52px; font-size: 1.1rem; margin-top: 0.5rem; width: 100%; }
-
-.listen-row { display: flex; align-items: center; gap: 0.65rem; margin: 0.5rem 0; }
-.level-meter {
-  width: 72px; height: 14px; background: #ddd5c4; border-radius: 7px; overflow: hidden; flex: 0 0 auto;
-}
-#level-fill, #cal-level { display: block; height: 100%; width: 0%; background: #7cb87c; transition: width 0.08s linear; }
-.listen-status { margin: 0; font-size: 0.95rem; color: #555; flex: 1; }
-.pitch-name { margin: 0; min-width: 3.2rem; font-weight: 800; font-size: 1.05rem; color: var(--ink); }
-.view-row { display: flex; gap: 0.4rem; margin: 0.4rem 0 0.2rem; }
-.view-row button { flex: 1; }
-.tab-block { overflow-x: auto; margin: 0.35rem 0 0.9rem; -webkit-overflow-scrolling: touch; }
-.tab-block pre {
-  margin: 0;
-  font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
-  font-size: clamp(15px, 4.2vw, 20px);
-  line-height: 1.25;
-  letter-spacing: 0;
-  white-space: pre;
-}
-.tab-block pre .lyric-tr { font: inherit; color: var(--turkish); font-weight: 700; }
-.tab-title { color: var(--section); font-size: 1.15rem; margin: 1rem 0 0.3rem; }
-.plain-lyrics { font-size: 1.05rem; line-height: 1.45; }
-.plain-lyrics .tr { color: var(--turkish); }
-.note-hit { cursor: pointer; }
-@media print {
-  body { background: white; }
-  .no-print, .screen { display: none !important; }
-  #screen-read { display: block !important; }
-  .tab-block { overflow: visible; }
-  .tab-block pre { font-size: 12pt; }
-}
-.practice-actions { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem; margin-top: 0.5rem; }
-.practice-actions button { flex: 1 1 40%; }
-
-.end-inner { text-align: center; padding: 1rem 0; }
-.stars { font-size: 2.8rem; letter-spacing: 0.15em; margin: 0.5rem 0; color: #d4a017; }
-.end-msg { font-size: 1.35rem; font-weight: 700; margin: 0.5rem 0; }
-.end-msg-tr { color: var(--turkish); font-size: 1.1rem; font-weight: 600; }
-.time-taken { font-size: 1rem; color: #666; }
-.confetti { position: fixed; inset: 0; pointer-events: none; z-index: 10; width: 100%; height: 100%; }
-
-@media (orientation: landscape) and (max-height: 500px) {
-  .staff { height: 120px; }
-  .note-num { font-size: 18px; }
-  h1 { font-size: 1.35rem; }
-  .btn-primary { min-height: 56px; font-size: 1.15rem; }
-}
-#screen-read.read-wide { max-width: 1000px; margin: 0 auto; }
-body:has(#screen-read.active) #app { max-width: 1000px; }
 .tab-pages { display: flex; flex-direction: column; gap: 1rem; }
 .tab-page { display: block; width: 100%; max-width: 100%; height: auto; background: #fff; border: 1px solid #e3dccb; }
-.pdf-link { text-align: center; font-size: 1.1rem; margin: 1rem 0; }
-.pdf-link a { color: #1f5fbf; font-weight: 700; }
+.hint { text-align: center; color: #555; font-size: 0.95rem; margin: 0.3rem 0 0.8rem; }
+
 @media print {
   @page { size: A4 portrait; margin: 8mm; }
-  #app { max-width: none; }
-  #screen-read h1, #screen-read .subtitle-tr { display: none; }
+  body { background: white; }
+  .no-print { display: none !important; }
+  #app { max-width: none; padding: 0; }
   .tab-pages { gap: 0; }
   .tab-page { border: none; break-after: page; page-break-after: always; max-height: 278mm; object-fit: contain; }
   .tab-page:last-child { break-after: auto; page-break-after: auto; }
@@ -194,1541 +64,165 @@ body:has(#screen-read.active) #app { max-width: 1000px; }
 </head>
 <body>
 <div id="app">
-  <section id="screen-start" class="screen active">
-    <div class="start-inner">
-      <svg class="hopper" viewBox="0 0 120 80" aria-hidden="true">
-        <ellipse cx="60" cy="55" rx="28" ry="18" fill="#6cb04a" stroke="#3d7a28" stroke-width="2"/>
-        <circle cx="85" cy="42" r="14" fill="#6cb04a" stroke="#3d7a28" stroke-width="2"/>
-        <ellipse cx="88" cy="40" rx="5" ry="7" fill="#1a1a1a"/>
-        <path d="M75 30 Q95 10 110 25" fill="none" stroke="#3d7a28" stroke-width="3" stroke-linecap="round"/>
-        <path d="M40 55 L25 70 M50 58 L35 75 M70 58 L55 75 M80 55 L68 72" stroke="#3d7a28" stroke-width="2.5" stroke-linecap="round"/>
-        <path d="M32 48 Q20 35 15 45" fill="none" stroke="#5a9e3e" stroke-width="2"/>
-      </svg>
-      <h1>В траве сидел кузнечик</h1>
-      <p class="subtitle-tr">Çimende bir çekirge</p>
-      <p class="reassure">Играй как удобно, можно медленно. Ошибки не страшны.</p>
-      <p class="reassure-tr">Yavaş çalabilirsin. Yanılmak sorun değil.</p>
-      <div class="mode-cards" role="radiogroup" aria-label="Режим">
-        <button type="button" class="mode-card selected" data-mode="pass1">
-          <span class="mode-title">Куплет и припев</span>
-          <span class="mode-meta">60 нот</span>
-        </button>
-        <button type="button" class="mode-card" data-mode="full">
-          <span class="mode-title">Вся песня</span>
-          <span class="mode-meta">120 нот</span>
-        </button>
-      </div>
-      <p id="best-start" class="best-line" hidden></p>
-      <div class="start-actions">
-        <button type="button" id="btn-listen-start" class="btn-secondary">Послушать</button>
-        <button type="button" id="btn-start" class="btn-primary">Начать</button>
-        <button type="button" id="btn-open-tabs" class="btn-secondary">Табы и текст</button>
-        <button type="button" id="btn-recal-start" class="btn-ghost">перекалибровать</button>
+  <nav class="week-tabs no-print" role="tablist" aria-label="Недели">
+    <button type="button" class="week-tab" role="tab" data-week="0"><span class="wk">Неделя 1</span><span class="nm">Кузнечик</span></button>
+    <button type="button" class="week-tab" role="tab" data-week="1"><span class="wk">Неделя 2</span><span class="nm">Jingle Bells</span></button>
+  </nav>
+  <h1 id="title" class="no-print"></h1>
+  <p id="sub" class="sub no-print"></p>
+
+  <section class="player no-print" aria-label="Послушать">
+    <h2>Послушай, как должно звучать</h2>
+    <div class="player-row">
+      <button type="button" id="btn-play" class="btn-play">&#9654; Играть всю песню</button>
+      <div class="tempo" role="group" aria-label="Темп">
+        <button type="button" data-speed="0.7">Медленно</button>
+        <button type="button" data-speed="1" aria-pressed="true">Обычно</button>
       </div>
     </div>
+    <p class="lines-title">Или послушай одну строчку:</p>
+    <div id="lines"></div>
   </section>
 
-  <section id="screen-mic" class="screen">
-    <div class="panel">
-      <h2>Нужен микрофон</h2>
-      <p>Чтобы приложение слышало гитару, разреши доступ к микрофону в настройках браузера.</p>
-      <p class="subtitle-tr">Mikrofon izni gerekli — gitara sesini duymak için.</p>
-      <button type="button" id="btn-mic-retry" class="btn-primary">Попробовать снова</button>
-      <button type="button" id="btn-mic-back" class="btn-secondary">Назад</button>
-    </div>
-  </section>
-
-  <section id="screen-practice" class="screen">
-    <header class="practice-head">
-      <p id="section-label" class="section-label"></p>
-      <div class="progress-row">
-        <span id="progress-text">0 / 60</span>
-        <div class="progress-bar"><div id="progress-fill"></div></div>
-      </div>
-    </header>
-    <div id="staff-wrap" class="staff-wrap"></div>
-    <div id="lyrics" class="lyrics"></div>
-    <div id="hint-box" class="hint-box" hidden></div>
-    <div class="listen-row">
-      <div class="level-meter" aria-hidden="true"><span id="level-fill"></span></div>
-      <p id="pitch-name" class="pitch-name">—</p>
-      <p id="listen-status" class="listen-status">жду следующую ноту</p>
-    </div>
-    <div class="practice-actions">
-      <button type="button" id="btn-back" class="btn-secondary">Назад</button>
-      <button type="button" id="btn-listen-practice" class="btn-secondary">Послушать</button>
-      <button type="button" id="btn-open-tabs-practice" class="btn-secondary">Табы и текст</button>
-      <button type="button" id="btn-finish" class="btn-ghost">Закончить</button>
-    </div>
-    <p class="practice-actions"><button type="button" id="btn-recal" class="btn-ghost">перекалибровать</button></p>
-  </section>
-
-  <section id="screen-cal" class="screen">
-    <div class="panel">
-      <h2>Настройка</h2>
-      <p id="cal-status">Посиди тихо 3 секунды.</p>
-      <p class="subtitle-tr">Önce 3 saniye sessizlik, sonra bir tel çek.</p>
-      <div class="level-meter" style="margin: 1rem auto;"><span id="cal-level"></span></div>
-      <button type="button" id="btn-cal-skip" class="btn-primary">Пропустить</button>
-    </div>
-  </section>
-
-  <section id="screen-read" class="screen read-wide">
-    <div class="no-print practice-actions">
-      <button type="button" id="btn-read-back" class="btn-secondary">К игре</button>
-      <button type="button" id="btn-print" class="btn-secondary" onclick="print()">Печать</button>
-    </div>
-    <h1>В траве сидел кузнечик</h1>
-    <p class="subtitle-tr">Çimende bir çekirge</p>
-    <div id="read-body"></div>
-  </section>
-
-  <section id="screen-end" class="screen">
-    <canvas id="confetti" class="confetti" hidden></canvas>
-    <div class="end-inner">
-      <p id="stars-display" class="stars" aria-label="Звёзды"></p>
-      <p id="msg-ru" class="end-msg"></p>
-      <p id="msg-tr" class="end-msg-tr"></p>
-      <p id="time-taken" class="time-taken"></p>
-      <p id="best-end" class="best-line"></p>
-      <button type="button" id="btn-again" class="btn-primary">Ещё раз</button>
-      <button type="button" id="btn-home" class="btn-secondary">На главную</button>
-    </div>
-  </section>
+  <div class="actions no-print">
+    <a id="btn-pdf" class="btn btn-dl" download href="#">Скачать PDF</a>
+    <button type="button" id="btn-print" class="btn-sec">Распечатать</button>
+    <a id="btn-pdf-open" class="btn-sec" target="_blank" rel="noopener" href="#">Открыть PDF для печати</a>
+  </div>
+  <div id="pages" class="tab-pages"></div>
 </div>
-<script id="engine">
-
-const SONG = {"events":[{"beat":0,"dur":1,"mel":[1,5],"bass":[5,0],"line":0,"note":0,"pas":0},{"beat":1,"dur":1,"mel":[1,0],"bass":null,"line":0,"note":1,"pas":0},{"beat":2,"dur":1,"mel":[1,5],"bass":null,"line":0,"note":2,"pas":0},{"beat":3,"dur":1,"mel":[1,0],"bass":null,"line":0,"note":3,"pas":0},{"beat":4,"dur":1,"mel":[1,5],"bass":null,"line":0,"note":4,"pas":0},{"beat":5,"dur":1,"mel":[1,4],"bass":[6,0],"line":0,"note":5,"pas":0},{"beat":6,"dur":2,"mel":[1,4],"bass":null,"line":0,"note":6,"pas":0},{"beat":8,"dur":1,"mel":[1,4],"bass":[6,0],"line":1,"note":0,"pas":0},{"beat":9,"dur":1,"mel":[1,0],"bass":null,"line":1,"note":1,"pas":0},{"beat":10,"dur":1,"mel":[1,4],"bass":null,"line":1,"note":2,"pas":0},{"beat":11,"dur":1,"mel":[1,0],"bass":null,"line":1,"note":3,"pas":0},{"beat":12,"dur":1,"mel":[1,4],"bass":null,"line":1,"note":4,"pas":0},{"beat":13,"dur":1,"mel":[1,5],"bass":[5,0],"line":1,"note":5,"pas":0},{"beat":14,"dur":2,"mel":[1,5],"bass":null,"line":1,"note":6,"pas":0},{"beat":16,"dur":1,"mel":[1,5],"bass":[5,0],"line":2,"note":0,"pas":0},{"beat":17,"dur":1,"mel":[1,7],"bass":null,"line":2,"note":1,"pas":0},{"beat":18,"dur":1,"mel":[1,7],"bass":null,"line":2,"note":2,"pas":0},{"beat":19,"dur":1,"mel":[1,7],"bass":null,"line":2,"note":3,"pas":0},{"beat":20,"dur":1,"mel":[1,7],"bass":null,"line":2,"note":4,"pas":0},{"beat":21,"dur":1,"mel":[1,8],"bass":null,"line":2,"note":5,"pas":0},{"beat":22,"dur":1,"mel":[1,8],"bass":null,"line":2,"note":6,"pas":0},{"beat":23,"dur":1,"mel":[1,8],"bass":null,"line":2,"note":6,"pas":0},{"beat":24,"dur":1,"mel":[1,8],"bass":[5,0],"line":3,"note":0,"pas":0},{"beat":25,"dur":1,"mel":[1,7],"bass":null,"line":3,"note":1,"pas":0},{"beat":26,"dur":1,"mel":[1,5],"bass":null,"line":3,"note":2,"pas":0},{"beat":27,"dur":1,"mel":[1,4],"bass":[6,0],"line":3,"note":3,"pas":0},{"beat":28,"dur":1,"mel":[1,5],"bass":[5,0],"line":3,"note":4,"pas":0},{"beat":29,"dur":3,"mel":[1,5],"bass":null,"line":3,"note":5,"pas":0},{"beat":32,"dur":1,"mel":[1,5],"bass":[5,0],"line":4,"note":0,"pas":0},{"beat":33,"dur":1,"mel":[1,7],"bass":null,"line":4,"note":1,"pas":0},{"beat":34,"dur":0.5,"mel":[1,7],"bass":null,"line":4,"note":2,"pas":0},{"beat":34.5,"dur":0.5,"mel":[1,7],"bass":null,"line":4,"note":3,"pas":0},{"beat":35,"dur":1,"mel":[1,7],"bass":null,"line":4,"note":4,"pas":0},{"beat":36,"dur":1,"mel":[1,7],"bass":null,"line":4,"note":5,"pas":0},{"beat":37,"dur":1,"mel":[1,8],"bass":null,"line":4,"note":6,"pas":0},{"beat":38,"dur":0.5,"mel":[1,8],"bass":null,"line":4,"note":7,"pas":0},{"beat":38.5,"dur":0.5,"mel":[1,8],"bass":null,"line":4,"note":8,"pas":0},{"beat":39,"dur":1,"mel":[1,8],"bass":null,"line":4,"note":9,"pas":0},{"beat":40,"dur":1,"mel":[1,8],"bass":[5,0],"line":5,"note":0,"pas":0},{"beat":41,"dur":1,"mel":[1,8],"bass":null,"line":5,"note":1,"pas":0},{"beat":42,"dur":1,"mel":[1,7],"bass":null,"line":5,"note":2,"pas":0},{"beat":43,"dur":1,"mel":[1,5],"bass":null,"line":5,"note":3,"pas":0},{"beat":44,"dur":1,"mel":[1,4],"bass":[6,0],"line":5,"note":4,"pas":0},{"beat":45,"dur":1,"mel":[1,5],"bass":[5,0],"line":5,"note":5,"pas":0},{"beat":46,"dur":2,"mel":[1,5],"bass":null,"line":5,"note":6,"pas":0},{"beat":48,"dur":1,"mel":[1,5],"bass":[5,0],"line":6,"note":0,"pas":0},{"beat":49,"dur":1,"mel":[1,7],"bass":null,"line":6,"note":1,"pas":0},{"beat":50,"dur":0.5,"mel":[1,7],"bass":null,"line":6,"note":2,"pas":0},{"beat":50.5,"dur":0.5,"mel":[1,7],"bass":null,"line":6,"note":3,"pas":0},{"beat":51,"dur":1,"mel":[1,7],"bass":null,"line":6,"note":4,"pas":0},{"beat":52,"dur":1,"mel":[1,7],"bass":null,"line":6,"note":5,"pas":0},{"beat":53,"dur":1,"mel":[1,8],"bass":null,"line":6,"note":6,"pas":0},{"beat":54,"dur":0.5,"mel":[1,8],"bass":null,"line":6,"note":7,"pas":0},{"beat":54.5,"dur":0.5,"mel":[1,8],"bass":null,"line":6,"note":8,"pas":0},{"beat":55,"dur":1,"mel":[1,8],"bass":null,"line":6,"note":9,"pas":0},{"beat":56,"dur":1,"mel":[1,8],"bass":[5,0],"line":7,"note":0,"pas":0},{"beat":57,"dur":1,"mel":[1,7],"bass":null,"line":7,"note":1,"pas":0},{"beat":58,"dur":1,"mel":[1,5],"bass":null,"line":7,"note":2,"pas":0},{"beat":59,"dur":1,"mel":[1,4],"bass":[6,0],"line":7,"note":3,"pas":0},{"beat":60,"dur":1,"mel":[1,5],"bass":[5,0],"line":7,"note":4,"pas":0},{"beat":61,"dur":4,"mel":[1,5],"bass":null,"line":7,"note":5,"pas":0},{"beat":67,"dur":1,"mel":[1,5],"bass":[5,0],"line":8,"note":0,"pas":1},{"beat":68,"dur":1,"mel":[1,0],"bass":null,"line":8,"note":1,"pas":1},{"beat":69,"dur":1,"mel":[1,5],"bass":null,"line":8,"note":2,"pas":1},{"beat":70,"dur":1,"mel":[1,0],"bass":null,"line":8,"note":3,"pas":1},{"beat":71,"dur":1,"mel":[1,5],"bass":null,"line":8,"note":4,"pas":1},{"beat":72,"dur":1,"mel":[1,4],"bass":[6,0],"line":8,"note":5,"pas":1},{"beat":73,"dur":2,"mel":[1,4],"bass":null,"line":8,"note":6,"pas":1},{"beat":75,"dur":1,"mel":[1,4],"bass":[6,0],"line":9,"note":0,"pas":1},{"beat":76,"dur":1,"mel":[1,0],"bass":null,"line":9,"note":1,"pas":1},{"beat":77,"dur":1,"mel":[1,4],"bass":null,"line":9,"note":2,"pas":1},{"beat":78,"dur":1,"mel":[1,0],"bass":null,"line":9,"note":3,"pas":1},{"beat":79,"dur":1,"mel":[1,4],"bass":null,"line":9,"note":4,"pas":1},{"beat":80,"dur":1,"mel":[1,5],"bass":[5,0],"line":9,"note":5,"pas":1},{"beat":81,"dur":2,"mel":[1,5],"bass":null,"line":9,"note":6,"pas":1},{"beat":83,"dur":1,"mel":[1,5],"bass":[5,0],"line":10,"note":0,"pas":1},{"beat":84,"dur":1,"mel":[1,7],"bass":null,"line":10,"note":1,"pas":1},{"beat":85,"dur":1,"mel":[1,7],"bass":null,"line":10,"note":2,"pas":1},{"beat":86,"dur":1,"mel":[1,7],"bass":null,"line":10,"note":3,"pas":1},{"beat":87,"dur":1,"mel":[1,7],"bass":null,"line":10,"note":4,"pas":1},{"beat":88,"dur":1,"mel":[1,8],"bass":null,"line":10,"note":5,"pas":1},{"beat":89,"dur":1,"mel":[1,8],"bass":null,"line":10,"note":6,"pas":1},{"beat":90,"dur":1,"mel":[1,8],"bass":null,"line":10,"note":6,"pas":1},{"beat":91,"dur":1,"mel":[1,8],"bass":[5,0],"line":11,"note":0,"pas":1},{"beat":92,"dur":1,"mel":[1,7],"bass":null,"line":11,"note":1,"pas":1},{"beat":93,"dur":1,"mel":[1,5],"bass":null,"line":11,"note":2,"pas":1},{"beat":94,"dur":1,"mel":[1,4],"bass":[6,0],"line":11,"note":3,"pas":1},{"beat":95,"dur":1,"mel":[1,5],"bass":[5,0],"line":11,"note":4,"pas":1},{"beat":96,"dur":3,"mel":[1,5],"bass":null,"line":11,"note":5,"pas":1},{"beat":99,"dur":1,"mel":[1,5],"bass":[5,0],"line":12,"note":0,"pas":1},{"beat":100,"dur":1,"mel":[1,7],"bass":null,"line":12,"note":1,"pas":1},{"beat":101,"dur":0.5,"mel":[1,7],"bass":null,"line":12,"note":2,"pas":1},{"beat":101.5,"dur":0.5,"mel":[1,7],"bass":null,"line":12,"note":3,"pas":1},{"beat":102,"dur":1,"mel":[1,7],"bass":null,"line":12,"note":4,"pas":1},{"beat":103,"dur":1,"mel":[1,7],"bass":null,"line":12,"note":5,"pas":1},{"beat":104,"dur":1,"mel":[1,8],"bass":null,"line":12,"note":6,"pas":1},{"beat":105,"dur":0.5,"mel":[1,8],"bass":null,"line":12,"note":7,"pas":1},{"beat":105.5,"dur":0.5,"mel":[1,8],"bass":null,"line":12,"note":8,"pas":1},{"beat":106,"dur":1,"mel":[1,8],"bass":null,"line":12,"note":9,"pas":1},{"beat":107,"dur":1,"mel":[1,8],"bass":[5,0],"line":13,"note":0,"pas":1},{"beat":108,"dur":1,"mel":[1,8],"bass":null,"line":13,"note":1,"pas":1},{"beat":109,"dur":1,"mel":[1,7],"bass":null,"line":13,"note":2,"pas":1},{"beat":110,"dur":1,"mel":[1,5],"bass":null,"line":13,"note":3,"pas":1},{"beat":111,"dur":1,"mel":[1,4],"bass":[6,0],"line":13,"note":4,"pas":1},{"beat":112,"dur":1,"mel":[1,5],"bass":[5,0],"line":13,"note":5,"pas":1},{"beat":113,"dur":2,"mel":[1,5],"bass":null,"line":13,"note":6,"pas":1},{"beat":115,"dur":1,"mel":[1,5],"bass":[5,0],"line":14,"note":0,"pas":1},{"beat":116,"dur":1,"mel":[1,7],"bass":null,"line":14,"note":1,"pas":1},{"beat":117,"dur":0.5,"mel":[1,7],"bass":null,"line":14,"note":2,"pas":1},{"beat":117.5,"dur":0.5,"mel":[1,7],"bass":null,"line":14,"note":3,"pas":1},{"beat":118,"dur":1,"mel":[1,7],"bass":null,"line":14,"note":4,"pas":1},{"beat":119,"dur":1,"mel":[1,7],"bass":null,"line":14,"note":5,"pas":1},{"beat":120,"dur":1,"mel":[1,8],"bass":null,"line":14,"note":6,"pas":1},{"beat":121,"dur":0.5,"mel":[1,8],"bass":null,"line":14,"note":7,"pas":1},{"beat":121.5,"dur":0.5,"mel":[1,8],"bass":null,"line":14,"note":8,"pas":1},{"beat":122,"dur":1,"mel":[1,8],"bass":null,"line":14,"note":9,"pas":1},{"beat":123,"dur":1,"mel":[1,8],"bass":[5,0],"line":15,"note":0,"pas":1},{"beat":124,"dur":1,"mel":[1,7],"bass":null,"line":15,"note":1,"pas":1},{"beat":125,"dur":1,"mel":[1,5],"bass":null,"line":15,"note":2,"pas":1},{"beat":126,"dur":1,"mel":[1,4],"bass":[6,0],"line":15,"note":3,"pas":1},{"beat":127,"dur":1,"mel":[1,5],"bass":[5,0],"line":15,"note":4,"pas":1},{"beat":128,"dur":4,"mel":[1,5],"bass":null,"line":15,"note":5,"pas":1}],"lines":[{"start":0,"end":8,"ru":"В траве сидел кузнечик,","tr":"Çimende bir çekirge,","rus":[[[0,1],[2,5]],[[5,7]],[[8,10]],[[10,13]],[[14,17]],[[17,19]],[[19,22]]],"trs":[[[0,2]],[[2,5]],[[5,7]],[[8,11]],[[12,14]],[[14,17]],[[17,19]]],"pas":0,"idx":0},{"start":8,"end":16,"ru":"В траве сидел кузнечик,","tr":"Çimende bir çekirge,","rus":[[[0,1],[2,5]],[[5,7]],[[8,10]],[[10,13]],[[14,17]],[[17,19]],[[19,22]]],"trs":[[[0,2]],[[2,5]],[[5,7]],[[8,11]],[[12,14]],[[14,17]],[[17,19]]],"pas":0,"idx":1},{"start":16,"end":24,"ru":"Совсем как огуречик,","tr":"Tıpkı bir salatalık,","rus":[[[0,3]],[[3,6]],[[7,10]],[[11,12]],[[12,14]],[[14,16]],[[16,19]]],"trs":[[[0,3]],[[3,5]],[[6,9]],[[10,12]],[[12,14]],[[14,16]],[[16,19]]],"pas":0,"idx":2},{"start":24,"end":32,"ru":"Зелёненький он был.","tr":"Yemyeşildi rengi.","rus":[[[0,2]],[[2,4]],[[4,8]],[[8,11]],[[12,14]],[[15,18]]],"trs":[[[0,3]],[[3,5]],[[5,8]],[[8,10]],[[11,14]],[[14,16]]],"pas":0,"idx":3},{"start":32,"end":40,"ru":"Представьте себе, представьте себе,","tr":"Düşünün hele, düşünün hele,","rus":[[[0,4]],[[4,9]],[[9,11]],[[12,14]],[[14,16]],[[18,22]],[[22,27]],[[27,29]],[[30,32]],[[32,34]]],"trs":[[[0,2]],[[2,4]],[[4,7]],[[8,10]],[[10,12]],[[14,16]],[[16,18]],[[18,21]],[[22,24]],[[24,26]]],"pas":0,"idx":4},{"start":40,"end":48,"ru":"Совсем как огуречик.","tr":"Tıpkı bir salatalık.","rus":[[[0,3]],[[3,6]],[[7,10]],[[11,12]],[[12,14]],[[14,16]],[[16,19]]],"trs":[[[0,3]],[[3,5]],[[6,9]],[[10,12]],[[12,14]],[[14,16]],[[16,19]]],"pas":0,"idx":5},{"start":48,"end":56,"ru":"Представьте себе, представьте себе,","tr":"Düşünün hele, düşünün hele,","rus":[[[0,4]],[[4,9]],[[9,11]],[[12,14]],[[14,16]],[[18,22]],[[22,27]],[[27,29]],[[30,32]],[[32,34]]],"trs":[[[0,2]],[[2,4]],[[4,7]],[[8,10]],[[10,12]],[[14,16]],[[16,18]],[[18,21]],[[22,24]],[[24,26]]],"pas":0,"idx":6},{"start":56,"end":65,"ru":"Зелёненький он был.","tr":"Yemyeşildi rengi.","rus":[[[0,2]],[[2,4]],[[4,8]],[[8,11]],[[12,14]],[[15,18]]],"trs":[[[0,3]],[[3,5]],[[5,8]],[[8,10]],[[11,14]],[[14,16]]],"pas":0,"idx":7},{"start":67,"end":75,"ru":"Он ел одну лишь травку,","tr":"Sadece ot yerdi o,","rus":[[[0,2]],[[3,5]],[[6,8]],[[8,10]],[[11,15]],[[16,20]],[[20,22]]],"trs":[[[0,2]],[[2,4]],[[4,6]],[[7,9]],[[10,13]],[[13,15]],[[16,17]]],"pas":1,"idx":0},{"start":75,"end":83,"ru":"Он ел одну лишь травку,","tr":"Sadece ot yerdi o,","rus":[[[0,2]],[[3,5]],[[6,8]],[[8,10]],[[11,15]],[[16,20]],[[20,22]]],"trs":[[[0,2]],[[2,4]],[[4,6]],[[7,9]],[[10,13]],[[13,15]],[[16,17]]],"pas":1,"idx":1},{"start":83,"end":91,"ru":"Не трогал и козявку","tr":"Böceğe dokunmazdı,","rus":[[[0,2]],[[3,6]],[[6,9]],[[10,11]],[[12,14]],[[14,17]],[[17,19]]],"trs":[[[0,2]],[[2,4]],[[4,6]],[[7,9]],[[9,12]],[[12,15]],[[15,17]]],"pas":1,"idx":2},{"start":91,"end":99,"ru":"И с мухами дружил.","tr":"Sineklerle dosttu.","rus":[[[0,1],[2,3]],[[4,6]],[[6,8]],[[8,10]],[[11,14]],[[14,17]]],"trs":[[[0,2]],[[2,5]],[[5,8]],[[8,10]],[[11,15]],[[15,17]]],"pas":1,"idx":3},{"start":99,"end":107,"ru":"Представьте себе, представьте себе,","tr":"Düşünün hele, düşünün hele,","rus":[[[0,4]],[[4,9]],[[9,11]],[[12,14]],[[14,16]],[[18,22]],[[22,27]],[[27,29]],[[30,32]],[[32,34]]],"trs":[[[0,2]],[[2,4]],[[4,7]],[[8,10]],[[10,12]],[[14,16]],[[16,18]],[[18,21]],[[22,24]],[[24,26]]],"pas":1,"idx":4},{"start":107,"end":115,"ru":"Не трогал и козявку.","tr":"Böceğe dokunmazdı.","rus":[[[0,2]],[[3,6]],[[6,9]],[[10,11]],[[12,14]],[[14,17]],[[17,19]]],"trs":[[[0,2]],[[2,4]],[[4,6]],[[7,9]],[[9,12]],[[12,15]],[[15,17]]],"pas":1,"idx":5},{"start":115,"end":123,"ru":"Представьте себе, представьте себе,","tr":"Düşünün hele, düşünün hele,","rus":[[[0,4]],[[4,9]],[[9,11]],[[12,14]],[[14,16]],[[18,22]],[[22,27]],[[27,29]],[[30,32]],[[32,34]]],"trs":[[[0,2]],[[2,4]],[[4,7]],[[8,10]],[[10,12]],[[14,16]],[[16,18]],[[18,21]],[[22,24]],[[24,26]]],"pas":1,"idx":6},{"start":123,"end":132,"ru":"И с мухами дружил.","tr":"Sineklerle dosttu.","rus":[[[0,1],[2,3]],[[4,6]],[[6,8]],[[8,10]],[[11,14]],[[14,17]]],"trs":[[[0,2]],[[2,5]],[[5,8]],[[8,10]],[[11,15]],[[15,17]]],"pas":1,"idx":7}],"beat":0.625,"countin":2,"total_beats":132,"length":87.5};
-
-function notesForMode(mode) {
-  const events = mode === "pass1" ? SONG.events.filter((e) => e.pas === 0) : SONG.events;
-  return events.map((e) => ({
-    string: e.mel[0],
-    fret: e.mel[1],
-    bass: e.bass ? { string: e.bass[0], fret: e.bass[1] } : null,
-    line: e.line,
-    syllable: e.note,
-    beat: e.beat,
-    dur: e.dur,
-  }));
-}
-
-
-function pitchClassOf(stringNumber, fret) {
-  const open = [64, 59, 55, 50, 45, 40];
-  return (open[stringNumber - 1] + fret) % 12;
-}
-
-function freqOf(stringNumber, fret) {
-  const open = [64, 59, 55, 50, 45, 40];
-  const midi = open[stringNumber - 1] + fret;
-  return 440 * 2 ** ((midi - 69) / 12);
-}
-
-function centsToClass(freq, pitchClass) {
-  if (!freq || freq <= 0) return 999;
-  const midi = 69 + 12 * Math.log2(freq / 440);
-  let delta = midi - pitchClass;
-  delta = ((delta % 12) + 12) % 12;
-  if (delta > 6) delta -= 12;
-  return delta * 100;
-}
-
-function noteNameRu(pitchClass) {
-  return ["до", "до-диез", "ре", "ре-диез", "ми", "фа", "фа-диез", "соль", "соль-диез", "ля", "ля-диез", "си"][((pitchClass % 12) + 12) % 12];
-}
-
-function downsample2(x) {
-  const n = x.length >> 1;
-  const y = new Float32Array(n);
-  for (let i = 0; i < n; i++) y[i] = (x[i * 2] + x[i * 2 + 1]) * 0.5;
-  return y;
-}
-
-/** YIN fundamental. Returns {freq, cm} or {freq:null, cm:1}. */
-function yinPitch(samples, sampleRate) {
-  const x = samples.length >= 1024 ? downsample2(samples) : samples;
-  const sr = samples.length >= 1024 ? sampleRate / 2 : sampleRate;
-  const n = x.length;
-  const tauMin = Math.max(2, Math.floor(sr / 1100));
-  const tauMax = Math.min(Math.floor(sr / 75), (n >> 1) - 2);
-  if (tauMax <= tauMin + 2) return { freq: null, cm: 1 };
-  const d = new Float32Array(tauMax + 1);
-  for (let tau = 1; tau <= tauMax; tau++) {
-    let sum = 0;
-    const limit = n - tau;
-    for (let i = 0; i < limit; i++) {
-      const delta = x[i] - x[i + tau];
-      sum += delta * delta;
-    }
-    d[tau] = sum;
-  }
-  const cm = new Float32Array(tauMax + 1);
-  cm[0] = 1;
-  let run = 0;
-  for (let tau = 1; tau <= tauMax; tau++) {
-    run += d[tau];
-    cm[tau] = run > 0 ? (d[tau] * tau) / run : 1;
-  }
-  let found = -1;
-  for (let tau = tauMin; tau <= tauMax; tau++) {
-    if (cm[tau] < 0.15) {
-      while (tau + 1 <= tauMax && cm[tau + 1] < cm[tau]) tau++;
-      found = tau;
-      break;
-    }
-  }
-  if (found < 0) return { freq: null, cm: 1 };
-  const x0 = cm[found - 1];
-  const x1 = cm[found];
-  const x2 = cm[found + 1];
-  const denom = 2 * x1 - x2 - x0;
-  const better = denom !== 0 ? found + (x2 - x0) / (2 * denom) : found;
-  return { freq: sr / better, cm: x1 };
-}
-
-function fftMag(reIn) {
-  const n = reIn.length;
-  const re = Float64Array.from(reIn);
-  const im = new Float64Array(n);
-  for (let i = 1, j = 0; i < n; i++) {
-    let bit = n >> 1;
-    for (; j & bit; bit >>= 1) j ^= bit;
-    j ^= bit;
-    if (i < j) {
-      const tr = re[i];
-      re[i] = re[j];
-      re[j] = tr;
-    }
-  }
-  for (let len = 2; len <= n; len <<= 1) {
-    const ang = (-2 * Math.PI) / len;
-    const wlenRe = Math.cos(ang);
-    const wlenIm = Math.sin(ang);
-    for (let i = 0; i < n; i += len) {
-      let wRe = 1;
-      let wIm = 0;
-      const half = len >> 1;
-      for (let j = 0; j < half; j++) {
-        const uRe = re[i + j];
-        const uIm = im[i + j];
-        const vRe = re[i + j + half] * wRe - im[i + j + half] * wIm;
-        const vIm = re[i + j + half] * wIm + im[i + j + half] * wRe;
-        re[i + j] = uRe + vRe;
-        im[i + j] = uIm + vIm;
-        re[i + j + half] = uRe - vRe;
-        im[i + j + half] = uIm - vIm;
-        const nw = wRe * wlenRe - wIm * wlenIm;
-        wIm = wRe * wlenIm + wIm * wlenRe;
-        wRe = nw;
-      }
-    }
-  }
-  const mag = new Float64Array(n >> 1);
-  for (let i = 0; i < mag.length; i++) mag[i] = Math.hypot(re[i], im[i]);
-  return mag;
-}
-
-function nextPow2(n) {
-  let p = 1;
-  while (p < n) p <<= 1;
-  return p;
-}
-
-/** Dominant spectral peaks. Melody partials are weighted a little above the bass. */
-function spectralPeaks(samples, sampleRate) {
-  const n = nextPow2(Math.min(samples.length, 4096));
-  const win = new Float32Array(n);
-  const use = Math.min(samples.length, n);
-  for (let i = 0; i < use; i++) {
-    const w = 0.5 - 0.5 * Math.cos((2 * Math.PI * i) / (use - 1));
-    win[i] = samples[i] * w;
-  }
-  const mag = fftMag(win);
-  const peaks = [];
-  let maxW = 0;
-  for (let i = 2; i < mag.length - 2; i++) {
-    const f = (i * sampleRate) / n;
-    if (f < 85 || f > 1600) continue;
-    const weight = Math.min(2.2, Math.sqrt(f / 180));
-    const m = mag[i] * weight;
-    if (m > maxW) maxW = m;
-    if (mag[i] > mag[i - 1] && mag[i] >= mag[i + 1]) {
-      const a = mag[i - 1];
-      const b = mag[i];
-      const c = mag[i + 1];
-      const denom = a - 2 * b + c;
-      const shift = denom !== 0 ? (0.5 * (a - c)) / denom : 0;
-      peaks.push({ freq: ((i + shift) * sampleRate) / n, mag: m });
-    }
-  }
-  peaks.sort((a, b) => b.mag - a.mag);
-  return { peaks, maxW };
-}
-
-function frameRms(samples) {
-  let s = 0;
-  for (let i = 0; i < samples.length; i++) s += samples[i] * samples[i];
-  return Math.sqrt(s / samples.length);
-}
-
-function edgeRms(frame, sampleRate, ageSec, durSec) {
-  const n = frame.length;
-  const b = Math.max(0, n - Math.floor(ageSec * sampleRate));
-  const a = Math.max(0, b - Math.floor(durSec * sampleRate));
-  if (b - a < 8) return 0;
-  let s = 0;
-  for (let i = a; i < b; i++) s += frame[i] * frame[i];
-  return Math.sqrt(s / (b - a));
-}
-
-const MATCH_CENTS = 45;
-
-function nearOctave(freq, targetHz, offsetCents) {
-  if (!freq || !targetHz) return null;
-  const rel = 1200 * Math.log2(freq / targetHz) - offsetCents;
-  if (Math.abs(rel) <= MATCH_CENTS) return { oct: 0, raw: rel };
-  if (Math.abs(rel - 1200) <= MATCH_CENTS) return { oct: 1, raw: rel - 1200 };
-  if (Math.abs(rel + 1200) <= MATCH_CENTS) return { oct: -1, raw: rel + 1200 };
-  return null;
-}
-
-function goertzelPower(samples, sampleRate, freq) {
-  const n = samples.length;
-  if (freq <= 0 || freq >= sampleRate * 0.48) return 0;
-  const w = (2 * Math.PI * freq) / sampleRate;
-  const coeff = 2 * Math.cos(w);
-  let s1 = 0;
-  let s2 = 0;
-  for (let i = 0; i < n; i++) {
-    const s0 = samples[i] + coeff * s1 - s2;
-    s2 = s1;
-    s1 = s0;
-  }
-  return Math.max(0, s1 * s1 + s2 * s2 - coeff * s1 * s2);
-}
-
-function partialPower(samples, sampleRate, freq) {
-  let p = 0;
-  for (let h = 1; h <= 3; h++) p += goertzelPower(samples, sampleRate, freq * h) / h;
-  return p;
-}
-
-function bassExplains(samples, sampleRate, melodyHz, bassHz) {
-  if (!bassHz || !melodyHz) return false;
-  const ratio = melodyHz / bassHz;
-  const k = Math.round(ratio);
-  if (k < 2 || k > 8) return false;
-  if (Math.abs(1200 * Math.log2(ratio / k)) > 50) return false;
-  const pMel = goertzelPower(samples, sampleRate, melodyHz);
-  const pBass = goertzelPower(samples, sampleRate, bassHz);
-  if (pBass <= 0) return false;
-  return pMel < pBass * (0.22 / Math.sqrt(k));
-}
-
-/** Energy at the expected fundamental and its first harmonics, versus the next semitones. */
-function expectedScore(samples, sampleRate, targetHz, offsetCents, bassHz) {
-  const tuned = targetHz * 2 ** ((offsetCents || 0) / 1200);
-  const candidates = [tuned, tuned * 2, tuned / 2];
-  let best = null;
-  for (let i = 0; i < candidates.length; i++) {
-    const f = candidates[i];
-    if (f < 70 || f > 1600) continue;
-    if (bassHz && bassExplains(samples, sampleRate, f, bassHz)) continue;
-    // An octave-down candidate can "win" because its 2nd harmonic is the bass string.
-    if (i !== 0 && bassHz && bassExplains(samples, sampleRate, f * 2, bassHz)) continue;
-    const power = partialPower(samples, sampleRate, f);
-    const neigh = Math.max(
-      partialPower(samples, sampleRate, f * 2 ** (-1 / 12)),
-      partialPower(samples, sampleRate, f * 2 ** (1 / 12)),
-    );
-    const dominates = power > 1e-8 && power > neigh * 1.45;
-    if (dominates && (!best || power > best.power)) {
-      best = { freq: f, power, oct: i === 0 ? 0 : i === 1 ? 1 : -1, cents: 0 };
-    }
-  }
-  return best || { freq: 0, power: 0, oct: 0, cents: 0, dominates: false };
-}
-
-function nearAnyOctaveOf(freq, baseHz) {
-  if (!freq || !baseHz) return false;
-  const hops = [baseHz / 2, baseHz, baseHz * 2, baseHz * 4];
-  for (let i = 0; i < hops.length; i++) {
-    if (Math.abs(1200 * Math.log2(freq / hops[i])) <= 70) return true;
-  }
-  return false;
-}
-
-/**
- * Match the melody's written frequency, ±60 cents (plus tuning offset).
- * ±1 octave is allowed only when that partial is not the ringing bass string.
- * A still-ringing previous melody note does not satisfy a different target.
- */
-function frameMatches(samples, sampleRate, targetHz, offsetCents, bassHz, lastMelodyHz) {
-  const rms = frameRms(samples);
-  const yin = yinPitch(samples, sampleRate);
-  const spec = spectralPeaks(samples, sampleRate);
-  const maxW = spec.maxW || 0;
-  const cands = [];
-  if (yin.freq && yin.cm < 0.2) cands.push({ freq: yin.freq, weight: 2, via: "yin" });
-  if (maxW > 0) {
-    for (let i = 0; i < spec.peaks.length; i++) {
-      const p = spec.peaks[i];
-      if (p.mag < 0.42 * maxW) break;
-      cands.push({ freq: p.freq, weight: p.mag / maxW, via: "peak" });
-    }
-  }
-  const expect = expectedScore(samples, sampleRate, targetHz, offsetCents, bassHz);
-  const yinConfident = yin.freq && yin.cm < 0.12;
-  const yinNear = yinConfident && nearOctave(yin.freq, targetHz, offsetCents);
-  const yinIsBass = yinConfident && bassHz && nearAnyOctaveOf(yin.freq, bassHz);
-  // A confident pitch that is neither the note nor the bass string must not be
-  // talked into a match by a click landing in the expected bin.
-  if (expect.power > 0 && (!yinConfident || yinNear || yinIsBass)) {
-    cands.push({ freq: expect.freq, weight: 3, via: "goertzel", rawHint: expect.cents, octHint: expect.oct });
-  }
-  let best = null;
-  for (let i = 0; i < cands.length; i++) {
-    const c = cands[i];
-    const hit = nearOctave(c.freq, targetHz, offsetCents);
-    if (!hit) continue;
-    if (hit.oct !== 0 && bassHz && nearAnyOctaveOf(c.freq, bassHz) && Math.abs(1200 * Math.log2(c.freq / targetHz)) > 60) {
-      continue;
-    }
-    if (lastMelodyHz && Math.abs(1200 * Math.log2(c.freq / lastMelodyHz)) < 55) {
-      if (Math.abs(1200 * Math.log2(targetHz / lastMelodyHz)) > 80) continue;
-    }
-    if (!best || hit.oct === 0 && best.oct !== 0 || (hit.oct === best.oct && c.weight > best.weight)) {
-      best = { freq: c.freq, raw: hit.raw, oct: hit.oct, weight: c.weight, via: c.via };
-    }
-  }
-  const top = spec.peaks[0];
-  if (best && best.oct !== 0 && top && bassHz) {
-    const topPc = ((Math.round(69 + 12 * Math.log2(top.freq / 440)) % 12) + 12) % 12;
-    const bassPc = ((Math.round(69 + 12 * Math.log2(bassHz / 440)) % 12) + 12) % 12;
-    const targetPc = ((Math.round(69 + 12 * Math.log2(targetHz / 440)) % 12) + 12) % 12;
-    if (topPc === bassPc && topPc !== targetPc) best = null;
-  }
-  const heardFreq = yin.freq && yin.cm < 0.22 ? yin.freq : top ? top.freq : null;
-  const confidentWrong = !!(yin.freq && yin.cm < 0.14 && !best);
-  return {
-    rms,
-    match: !!best,
-    raw: best ? best.raw : null,
-    freq: best ? best.freq : heardFreq,
-    heardFreq,
-    yin,
-    confidentWrong,
-  };
-}
-
-function createSession(notes) {
-  return {
-    notes: notes.map((n) => ({
-      string: n.string,
-      fret: n.fret,
-      pc: pitchClassOf(n.string, n.fret),
-      bass: n.bass || null,
-      line: n.line,
-      syllable: n.syllable,
-    })),
-    index: 0,
-    results: [], // "first" | "hit" | "skip"
-    wrongOnThis: false,
-    wrongRun: 0,
-    wrongFreq: null,
-    lastPc: null,
-    lastMelodyHz: 0,
-    lastBassHz: 0,
-    lastBassTime: -10,
-    finished: false,
-    hint: false,
-    waitSince: 0,
-    lastAcceptTime: -10,
-    lastOnsetTime: -10,
-    phase: "listen",
-    released: true,
-    attackStart: -10,
-    attackLevel: 0,
-    attackPeak: 0,
-    attackPeakAt: -10,
-    firstMatchAt: -1,
-    matchEarly: 0,
-    framesEarly: 0,
-    missEarly: 0,
-    holdPeak: 0,
-    ackUntil: 0,
-    swellBlock: -10,
-    noise: 0.003,
-    gateFloor: 0,
-    lockedGate: false,
-    pluckLevel: 0,
-    feedback: "",
-    feedbackUntil: 0,
-    softMisses: 0,
-    offset: 0,
-    offsetSamples: [],
-    level: 0,
-    heardFreq: null,
-    heardPc: null,
-    gate: 0.01,
-    _pendingRaw: null,
-  };
-}
-
-function profileFromNoise(samples) {
-  const rms = frameRms(samples);
-  const noise = Math.max(rms, 1e-6);
-  return { noise, gate: Math.max(0.004, noise * 3.5), pluck: 0 };
-}
-
-function profileFromPluck(profile, samples) {
-  const pluck = frameRms(samples);
-  const noise = profile && profile.noise ? profile.noise : 0.003;
-  return {
-    noise,
-    pluck,
-    gate: Math.max(profile && profile.gate ? profile.gate : noise * 3.5, noise * 3.2, pluck * 0.12),
-  };
-}
-
-function applyProfile(session, profile) {
-  if (!profile) return session;
-  session.noise = profile.noise;
-  session.gateFloor = profile.gate;
-  session.gate = profile.gate;
-  session.pluckLevel = profile.pluck || 0;
-  session.lockedGate = true;
-  return session;
-}
-
-function jumpTo(session, index, time) {
-  if (!session || index < 0 || index >= session.notes.length) return false;
-  const t = time == null ? 0 : time;
-  session.index = index;
-  session.finished = false;
-  session.phase = "listen";
-  session.released = true;
-  session.hint = false;
-  session.wrongOnThis = false;
-  session.feedback = "";
-  session.ackUntil = 0;
-  session.results.length = Math.min(session.results.length, index);
-  session.waitSince = t;
-  session.lastAcceptTime = t - 0.3;
-  session.lastOnsetTime = t - 0.3;
-  session.swellBlock = -10;
-  return true;
-}
-
-function stepBack(session, time) {
-  if (!session || session.index <= 0) return false;
-  return jumpTo(session, session.index - 1, time);
-}
-
-const TAB_NAMES = ["e", "B", "G", "D", "A", "E"];
-
-function syllablePieces(text, spans) {
-  return spans.map((sp) => sp.map(([a, b]) => text.slice(a, b)).join(""));
-}
-
-function fitCell(text, width) {
-  if (text.length >= width) return text.slice(0, width);
-  return text + " ".repeat(width - text.length);
-}
-
-function songBlocks() {
-  return SONG.lines.map((line, li) => {
-    const evs = SONG.events.filter((e) => e.line === li);
-    const ruPieces = syllablePieces(line.ru, line.rus);
-    const trPieces = syllablePieces(line.tr, line.trs);
-    let width = 3;
-    for (const s of ruPieces.concat(trPieces)) width = Math.max(width, s.length);
-    const ruFor = evs.map((e) => ruPieces[e.note] || "");
-    const trFor = evs.map((e) => trPieces[e.note] || "");
-    const rows = [];
-    for (let s = 1; s <= 6; s++) {
-      let cells = "";
-      for (let i = 0; i < evs.length; i++) {
-        const e = evs[i];
-        let mark = "-".repeat(width);
-        if (e.mel[0] === s) {
-          const body = "-" + e.mel[1];
-          mark = body.length >= width ? body.slice(0, width) : body + "-".repeat(width - body.length);
-        }
-        if (e.bass && e.bass[0] === s) {
-          const body = "-" + e.bass[1];
-          mark = body.length >= width ? body.slice(0, width) : body + "-".repeat(width - body.length);
-        }
-        cells += mark;
-      }
-      rows.push(TAB_NAMES[s - 1] + "|" + cells + "|");
-    }
-    const ruSyl = "  " + ruFor.map((s) => fitCell(s, width)).join("");
-    const trSyl = "  " + trFor.map((s) => fitCell(s, width)).join("");
-    let title = "";
-    if (li === 0) title = "Куплет 1";
-    else if (li === 4) title = "Припев";
-    else if (li === 8) title = "Куплет 2";
-    else if (li === 12) title = "Припев";
-    return {
-      title,
-      ru: line.ru,
-      tr: line.tr,
-      ruSyl,
-      trSyl,
-      rows,
-    };
-  });
-}
-
-function renderSongText() {
-  return songBlocks()
-    .map((b) => [b.title, b.rows.join("\n"), b.ruSyl, b.trSyl].filter(Boolean).join("\n"))
-    .join("\n\n");
-}
-
-function learnOffset(session, raw) {
-  if (raw == null || Math.abs(raw) > 70) return;
-  session.offsetSamples.push(raw);
-  if (session.offsetSamples.length >= 3) {
-    const arr = session.offsetSamples.slice(-8).sort((a, b) => a - b);
-    const med = arr[arr.length >> 1];
-    session.offset = Math.max(-35, Math.min(35, med));
-  }
-}
-
-function accept(session, time, kind) {
-  const note = session.notes[session.index];
-  session.results.push(kind);
-  session.lastPc = note.pc;
-  session.lastMelodyHz = freqOf(note.string, note.fret);
-  if (note.bass) {
-    session.lastBassHz = freqOf(note.bass.string, note.bass.fret);
-    session.lastBassTime = time;
-  }
-  learnOffset(session, session._pendingRaw);
-  session.lastAcceptTime = time;
-  session.wrongOnThis = false;
-  session.wrongRun = 0;
-  session.wrongFreq = null;
-  session.hint = false;
-  session.phase = "hold";
-  session.released = false;
-  session.ackUntil = kind === "skip" ? 0 : time + 0.7;
-  session.index += 1;
-  session.waitSince = time;
-  if (session.index >= session.notes.length) session.finished = true;
-}
-
-function skipNote(session, time) {
-  if (session.finished || !session.hint) return false;
-  session._pendingRaw = null;
-  accept(session, time, "skip");
-  session.phase = "listen";
-  session.released = true;
-  session.ackUntil = 0;
-  return true;
-}
-
-function scoreSession(session) {
-  const total = session.notes.length;
-  const firstTry = session.results.filter((r) => r === "first").length;
-  const played = session.results.filter((r) => r === "first" || r === "hit").length;
-  const skipped = session.results.filter((r) => r === "skip").length;
-  const finished = session.finished || session.results.length >= total;
-  const rate = total ? firstTry / total : 0;
-  let stars;
-  if (finished && rate >= 0.8) stars = 5;
-  else if (finished && rate >= 0.6) stars = 4;
-  else if (finished) stars = 3;
-  else {
-    const credit = total ? (played + skipped * 0.5) / total : 0;
-    stars = credit >= 0.35 ? 2 : 1;
-  }
-  return { stars, firstTry, total, skipped, played, finished, rate };
-}
-
-function beginAttack(session, time, level) {
-  session.phase = "attack";
-  session.attackStart = time;
-  session.attackLevel = level;
-  session.attackPeak = level;
-  session.attackPeakAt = time;
-  session.firstMatchAt = -1;
-  session.matchEarly = 0;
-  session.framesEarly = 0;
-  session.missEarly = 0;
-  session.lastOnsetTime = time;
-  session.released = false;
-}
-
-function observeAttack(session, time, now, heard) {
-  session.framesEarly += 1;
-  if (now > session.attackPeak) {
-    session.attackPeak = now;
-    session.attackPeakAt = time;
-  }
-  if (heard.match) {
-    session.matchEarly += 1;
-    session._pendingRaw = heard.raw;
-    if (session.firstMatchAt < 0) session.firstMatchAt = time - session.attackStart;
-  } else if (heard.confidentWrong) {
-    session.missEarly += 1;
-  }
-  if (time - session.attackStart < 0.075) return false;
-  const fast = session.attackPeakAt - session.attackStart <= 0.05;
-  const swelling = session.attackPeak > session.attackLevel * 1.7 && session.attackPeakAt - session.attackStart > 0.05;
-  const stable =
-    session.matchEarly >= 2 &&
-    session.firstMatchAt >= 0 &&
-    session.firstMatchAt <= 0.06 &&
-    session.matchEarly >= session.framesEarly * 0.5;
-  if (fast && stable && !swelling) {
-    const kind = session.wrongOnThis ? "hit" : "first";
-    accept(session, time, kind);
-    session.holdPeak = Math.max(session.attackPeak, now);
-    return true;
-  }
-  if (session.missEarly >= 2 && session.matchEarly === 0) {
-    session.wrongOnThis = true;
-    session.softMisses += 1;
-    const note = session.notes[session.index];
-    const hz = heard.heardFreq;
-    if (note && hz) {
-      const pc = ((Math.round(69 + 12 * Math.log2(hz / 440)) % 12) + 12) % 12;
-      session.feedback = "слышу " + noteNameRu(pc) + ", нужна " + noteNameRu(note.pc);
-      session.feedbackUntil = time + 1.6;
-    }
-  }
-  session.phase = "listen";
-  session.swellBlock = time + 0.22;
-  session.released = true;
-  return false;
-}
-
-/**
- * One pluck, at most one note.
- * Listen → sharp attack (about 30 ms) → pitch stable for ~60–100 ms → accept →
- * wait until the sound falls ~6 dB (or a new sharp rise after 250 ms) before the next note.
- * A slow swell or a flat sung tone never leaves "listen".
- */
-function processFrame(session, frame, sampleRate, time) {
-  if (session.finished) return { accepted: false };
-  const rms = frameRms(frame);
-  const now = edgeRms(frame, sampleRate, 0, 0.012);
-  const prev = edgeRms(frame, sampleRate, 0.03, 0.012);
-  const levelRef = session.pluckLevel > 0 ? session.pluckLevel : 0.12;
-  session.level = session.level * 0.55 + Math.min(1, rms / levelRef) * 0.45;
-  if (!session.lockedGate && now < session.noise * 2.8) session.noise += (now - session.noise) * 0.08;
-  session.gate = session.lockedGate
-    ? Math.max(session.gateFloor || 0.004, session.noise * 2.5)
-    : Math.max(0.008, session.noise * 4);
-
-  const note = session.notes[session.index];
-  if (!note) {
-    session.finished = true;
-    return { accepted: false };
-  }
-  if (time - session.waitSince >= 8) session.hint = true;
-
-  const targetHz = freqOf(note.string, note.fret);
-  const bassHz = note.bass
-    ? freqOf(note.bass.string, note.bass.fret)
-    : time - session.lastBassTime < 0.9
-      ? session.lastBassHz
-      : 0;
-  const heard = frameMatches(frame, sampleRate, targetHz, session.offset, bassHz, session.lastMelodyHz);
-  const audible = now > session.gate;
-  session.heardFreq = audible ? heard.heardFreq : null;
-  session.heardPc =
-    session.heardFreq ? ((Math.round(69 + 12 * Math.log2(session.heardFreq / 440)) % 12) + 12) % 12 : null;
-
-  if (session.phase === "hold") {
-    if (time - session.lastAcceptTime < 0.08 && now > session.holdPeak) session.holdPeak = now;
-    if (now < session.holdPeak * 0.5 || now < session.gate) session.released = true;
-  }
-
-  if (session.phase === "attack") {
-    return { accepted: observeAttack(session, time, now, heard) };
-  }
-
-  const rise = prev > 0.0008 ? now / prev : now > session.gate ? 8 : 1;
-  const sharp = now > session.gate && rise >= 1.6 && prev < now * 0.63;
-  const refractoryOk = time - session.lastAcceptTime >= 0.25 && time - session.lastOnsetTime >= 0.25;
-  const armed = session.released && time > session.swellBlock;
-  const dipRise = session.phase === "hold" && prev < session.holdPeak * 0.5 && rise >= 2;
-  if (sharp && refractoryOk && (armed || dipRise)) {
-    beginAttack(session, time, now);
-    return { accepted: observeAttack(session, time, now, heard) };
-  }
-  return { accepted: false };
-}
-
-
-globalThis.Kuznechik = {
-  createSession,
-  processFrame,
-  skipNote,
-  scoreSession,
-  freqOf,
-  pitchClassOf,
-  centsToClass,
-  yinPitch,
-  frameMatches,
-  expectedScore,
-  goertzelPower,
-  profileFromNoise,
-  profileFromPluck,
-  applyProfile,
-  jumpTo,
-  stepBack,
-  songBlocks,
-  renderSongText,
-  noteNameRu,
-  SONG,
-  notesForMode,
-};
-
-</script>
 <script>
-(function () {
-  const K = globalThis.Kuznechik;
-  const DEMO = new URLSearchParams(location.search).get("demo") === "1";
-  const STORAGE_KEY = "kuznechik-best-v1";
-  const STRING_LABELS = { ru: ["тонкая ми", "си", "соль", "ре", "ля", "толстая ми"], tr: ["ince mi", "si", "sol", "re", "la", "kalın mi"] };
-  const STRING_NAMES = ["e", "B", "G", "D", "A", "E"];
-  const MSGS = {
-    5: ["Какой ты молодец!", "Aferin sana, harika!"],
-    4: ["Очень хорошо получилось!", "Çok güzel çaldın!"],
-    3: ["Ты доиграл до конца — кузнечик рад!", "Sonuna kadar çaldın, çekirge sevindi!"],
-    2: ["Хорошее начало, давай ещё!", "Güzel başlangıç, bir daha!"],
-    1: ["Ты попробовал — это уже победа!", "Denemen bile bir zafer!"],
-  };
+// Каждая неделя описана в WEEKS. Чтобы добавить неделю, добавь объект в WEEKS и картинки в tabs/.
+const WEEKS = [{"id": "week1", "tab": "Неделя 1", "name": "Кузнечик", "title": "Неделя 1 · В траве сидел кузнечик", "sub": "Çimende bir çekirge", "beat": 0.625, "pages": [{"src": "tabs/p1.png", "alt": "Кузнечик: табы, мелодия на 1-й струне с басом"}, {"src": "tabs/p2.png", "alt": "Кузнечик: текст, русский и турецкий"}], "pdf": "tabs/kuznechik_tab_s1.pdf", "pdfname": "kuznechik_tab_s1.pdf", "lines": [{"ru": "В траве сидел кузнечик,", "tr": "Çimende bir çekirge,", "pas": 0, "events": [{"mel": [1, 5], "bass": [5, 0], "dur": 1}, {"mel": [1, 0], "bass": null, "dur": 1}, {"mel": [1, 5], "bass": null, "dur": 1}, {"mel": [1, 0], "bass": null, "dur": 1}, {"mel": [1, 5], "bass": null, "dur": 1}, {"mel": [1, 4], "bass": [6, 0], "dur": 1}, {"mel": [1, 4], "bass": null, "dur": 2}], "gap_after": 0, "label": "В траве сидел кузнечик,"}, {"ru": "В траве сидел кузнечик,", "tr": "Çimende bir çekirge,", "pas": 0, "events": [{"mel": [1, 4], "bass": [6, 0], "dur": 1}, {"mel": [1, 0], "bass": null, "dur": 1}, {"mel": [1, 4], "bass": null, "dur": 1}, {"mel": [1, 0], "bass": null, "dur": 1}, {"mel": [1, 4], "bass": null, "dur": 1}, {"mel": [1, 5], "bass": [5, 0], "dur": 1}, {"mel": [1, 5], "bass": null, "dur": 2}], "gap_after": 0, "label": "В траве сидел кузнечик,"}, {"ru": "Совсем как огуречик,", "tr": "Tıpkı bir salatalık,", "pas": 0, "events": [{"mel": [1, 5], "bass": [5, 0], "dur": 1}, {"mel": [1, 7], "bass": null, "dur": 1}, {"mel": [1, 7], "bass": null, "dur": 1}, {"mel": [1, 7], "bass": null, "dur": 1}, {"mel": [1, 7], "bass": null, "dur": 1}, {"mel": [1, 8], "bass": null, "dur": 1}, {"mel": [1, 8], "bass": null, "dur": 1}, {"mel": [1, 8], "bass": null, "dur": 1}], "gap_after": 0, "label": "Совсем как огуречик,"}, {"ru": "Зелёненький он был.", "tr": "Yemyeşildi rengi.", "pas": 0, "events": [{"mel": [1, 8], "bass": [5, 0], "dur": 1}, {"mel": [1, 7], "bass": null, "dur": 1}, {"mel": [1, 5], "bass": null, "dur": 1}, {"mel": [1, 4], "bass": [6, 0], "dur": 1}, {"mel": [1, 5], "bass": [5, 0], "dur": 1}, {"mel": [1, 5], "bass": null, "dur": 3}], "gap_after": 0, "label": "Зелёненький он был."}, {"ru": "Представьте себе, представьте себе,", "tr": "Düşünün hele, düşünün hele,", "pas": 0, "events": [{"mel": [1, 5], "bass": [5, 0], "dur": 1}, {"mel": [1, 7], "bass": null, "dur": 1}, {"mel": [1, 7], "bass": null, "dur": 0.5}, {"mel": [1, 7], "bass": null, "dur": 0.5}, {"mel": [1, 7], "bass": null, "dur": 1}, {"mel": [1, 7], "bass": null, "dur": 1}, {"mel": [1, 8], "bass": null, "dur": 1}, {"mel": [1, 8], "bass": null, "dur": 0.5}, {"mel": [1, 8], "bass": null, "dur": 0.5}, {"mel": [1, 8], "bass": null, "dur": 1}], "gap_after": 0, "label": "Представьте себе, представьте себе,"}, {"ru": "Совсем как огуречик.", "tr": "Tıpkı bir salatalık.", "pas": 0, "events": [{"mel": [1, 8], "bass": [5, 0], "dur": 1}, {"mel": [1, 8], "bass": null, "dur": 1}, {"mel": [1, 7], "bass": null, "dur": 1}, {"mel": [1, 5], "bass": null, "dur": 1}, {"mel": [1, 4], "bass": [6, 0], "dur": 1}, {"mel": [1, 5], "bass": [5, 0], "dur": 1}, {"mel": [1, 5], "bass": null, "dur": 2}], "gap_after": 0, "label": "Совсем как огуречик."}, {"ru": "Представьте себе, представьте себе,", "tr": "Düşünün hele, düşünün hele,", "pas": 0, "events": [{"mel": [1, 5], "bass": [5, 0], "dur": 1}, {"mel": [1, 7], "bass": null, "dur": 1}, {"mel": [1, 7], "bass": null, "dur": 0.5}, {"mel": [1, 7], "bass": null, "dur": 0.5}, {"mel": [1, 7], "bass": null, "dur": 1}, {"mel": [1, 7], "bass": null, "dur": 1}, {"mel": [1, 8], "bass": null, "dur": 1}, {"mel": [1, 8], "bass": null, "dur": 0.5}, {"mel": [1, 8], "bass": null, "dur": 0.5}, {"mel": [1, 8], "bass": null, "dur": 1}], "gap_after": 0, "label": "Представьте себе, представьте себе,"}, {"ru": "Зелёненький он был.", "tr": "Yemyeşildi rengi.", "pas": 0, "events": [{"mel": [1, 8], "bass": [5, 0], "dur": 1}, {"mel": [1, 7], "bass": null, "dur": 1}, {"mel": [1, 5], "bass": null, "dur": 1}, {"mel": [1, 4], "bass": [6, 0], "dur": 1}, {"mel": [1, 5], "bass": [5, 0], "dur": 1}, {"mel": [1, 5], "bass": null, "dur": 4}], "gap_after": 2, "label": "Зелёненький он был."}, {"ru": "Он ел одну лишь травку,", "tr": "Sadece ot yerdi o,", "pas": 1, "events": [{"mel": [1, 5], "bass": [5, 0], "dur": 1}, {"mel": [1, 0], "bass": null, "dur": 1}, {"mel": [1, 5], "bass": null, "dur": 1}, {"mel": [1, 0], "bass": null, "dur": 1}, {"mel": [1, 5], "bass": null, "dur": 1}, {"mel": [1, 4], "bass": [6, 0], "dur": 1}, {"mel": [1, 4], "bass": null, "dur": 2}], "gap_after": 0, "label": "Он ел одну лишь травку,"}, {"ru": "Он ел одну лишь травку,", "tr": "Sadece ot yerdi o,", "pas": 1, "events": [{"mel": [1, 4], "bass": [6, 0], "dur": 1}, {"mel": [1, 0], "bass": null, "dur": 1}, {"mel": [1, 4], "bass": null, "dur": 1}, {"mel": [1, 0], "bass": null, "dur": 1}, {"mel": [1, 4], "bass": null, "dur": 1}, {"mel": [1, 5], "bass": [5, 0], "dur": 1}, {"mel": [1, 5], "bass": null, "dur": 2}], "gap_after": 0, "label": "Он ел одну лишь травку,"}, {"ru": "Не трогал и козявку", "tr": "Böceğe dokunmazdı,", "pas": 1, "events": [{"mel": [1, 5], "bass": [5, 0], "dur": 1}, {"mel": [1, 7], "bass": null, "dur": 1}, {"mel": [1, 7], "bass": null, "dur": 1}, {"mel": [1, 7], "bass": null, "dur": 1}, {"mel": [1, 7], "bass": null, "dur": 1}, {"mel": [1, 8], "bass": null, "dur": 1}, {"mel": [1, 8], "bass": null, "dur": 1}, {"mel": [1, 8], "bass": null, "dur": 1}], "gap_after": 0, "label": "Не трогал и козявку"}, {"ru": "И с мухами дружил.", "tr": "Sineklerle dosttu.", "pas": 1, "events": [{"mel": [1, 8], "bass": [5, 0], "dur": 1}, {"mel": [1, 7], "bass": null, "dur": 1}, {"mel": [1, 5], "bass": null, "dur": 1}, {"mel": [1, 4], "bass": [6, 0], "dur": 1}, {"mel": [1, 5], "bass": [5, 0], "dur": 1}, {"mel": [1, 5], "bass": null, "dur": 3}], "gap_after": 0, "label": "И с мухами дружил."}, {"ru": "Представьте себе, представьте себе,", "tr": "Düşünün hele, düşünün hele,", "pas": 1, "events": [{"mel": [1, 5], "bass": [5, 0], "dur": 1}, {"mel": [1, 7], "bass": null, "dur": 1}, {"mel": [1, 7], "bass": null, "dur": 0.5}, {"mel": [1, 7], "bass": null, "dur": 0.5}, {"mel": [1, 7], "bass": null, "dur": 1}, {"mel": [1, 7], "bass": null, "dur": 1}, {"mel": [1, 8], "bass": null, "dur": 1}, {"mel": [1, 8], "bass": null, "dur": 0.5}, {"mel": [1, 8], "bass": null, "dur": 0.5}, {"mel": [1, 8], "bass": null, "dur": 1}], "gap_after": 0, "label": "Представьте себе, представьте себе,"}, {"ru": "Не трогал и козявку.", "tr": "Böceğe dokunmazdı.", "pas": 1, "events": [{"mel": [1, 8], "bass": [5, 0], "dur": 1}, {"mel": [1, 8], "bass": null, "dur": 1}, {"mel": [1, 7], "bass": null, "dur": 1}, {"mel": [1, 5], "bass": null, "dur": 1}, {"mel": [1, 4], "bass": [6, 0], "dur": 1}, {"mel": [1, 5], "bass": [5, 0], "dur": 1}, {"mel": [1, 5], "bass": null, "dur": 2}], "gap_after": 0, "label": "Не трогал и козявку."}, {"ru": "Представьте себе, представьте себе,", "tr": "Düşünün hele, düşünün hele,", "pas": 1, "events": [{"mel": [1, 5], "bass": [5, 0], "dur": 1}, {"mel": [1, 7], "bass": null, "dur": 1}, {"mel": [1, 7], "bass": null, "dur": 0.5}, {"mel": [1, 7], "bass": null, "dur": 0.5}, {"mel": [1, 7], "bass": null, "dur": 1}, {"mel": [1, 7], "bass": null, "dur": 1}, {"mel": [1, 8], "bass": null, "dur": 1}, {"mel": [1, 8], "bass": null, "dur": 0.5}, {"mel": [1, 8], "bass": null, "dur": 0.5}, {"mel": [1, 8], "bass": null, "dur": 1}], "gap_after": 0, "label": "Представьте себе, представьте себе,"}, {"ru": "И с мухами дружил.", "tr": "Sineklerle dosttu.", "pas": 1, "events": [{"mel": [1, 8], "bass": [5, 0], "dur": 1}, {"mel": [1, 7], "bass": null, "dur": 1}, {"mel": [1, 5], "bass": null, "dur": 1}, {"mel": [1, 4], "bass": [6, 0], "dur": 1}, {"mel": [1, 5], "bass": [5, 0], "dur": 1}, {"mel": [1, 5], "bass": null, "dur": 4}], "gap_after": 0, "label": "И с мухами дружил."}], "groups": [{"name": "Куплет 1", "from": 0, "to": 3}, {"name": "Припев", "from": 4, "to": 7}, {"name": "Куплет 2", "from": 8, "to": 11}, {"name": "Припев", "from": 12, "to": 15}]}, {"id": "week2", "tab": "Неделя 2", "name": "Jingle Bells", "title": "Неделя 2 · Jingle Bells", "sub": "Тональность ля мажор · English", "beat": 0.5, "pages": [{"src": "tabs/jingle_bells_p1.png", "alt": "Jingle Bells: табы с басом"}, {"src": "tabs/jingle_bells_p2.png", "alt": "Jingle Bells: текст, английский и русский перевод"}], "pdf": "tabs/jingle_bells_tab.pdf", "pdfname": "jingle_bells_tab.pdf", "lines": [{"label": "Dashing through the snow, in a one-horse open sleigh,", "section": "verse", "events": [{"mel": [4, 2], "bass": [5, 0], "dur": 0.5}, {"mel": [2, 2], "bass": null, "dur": 0.5}, {"mel": [2, 0], "bass": null, "dur": 0.5}, {"mel": [3, 2], "bass": null, "dur": 0.5}, {"mel": [4, 2], "bass": [5, 0], "dur": 1.5}, {"mel": [4, 2], "bass": null, "dur": 0.25}, {"mel": [4, 2], "bass": null, "dur": 0.25}, {"mel": [4, 2], "bass": [5, 0], "dur": 0.5}, {"mel": [2, 2], "bass": null, "dur": 0.5}, {"mel": [2, 0], "bass": null, "dur": 0.5}, {"mel": [3, 2], "bass": null, "dur": 0.5}, {"mel": [4, 4], "bass": [5, 0], "dur": 2.0}], "gap_after": 0}, {"label": "O'er the fields we go, laughing all the way.", "section": "verse", "events": [{"mel": [4, 4], "bass": null, "dur": 0.5}, {"mel": [2, 3], "bass": null, "dur": 0.5}, {"mel": [2, 2], "bass": null, "dur": 0.5}, {"mel": [2, 0], "bass": null, "dur": 0.5}, {"mel": [3, 1], "bass": [6, 0], "dur": 1.5}, {"rest": true, "dur": 0.25}, {"mel": [3, 1], "bass": null, "dur": 0.25}, {"mel": [1, 0], "bass": [6, 0], "dur": 0.5}, {"mel": [1, 0], "bass": null, "dur": 0.5}, {"mel": [2, 3], "bass": null, "dur": 0.5}, {"mel": [2, 0], "bass": null, "dur": 0.5}, {"mel": [2, 2], "bass": [5, 0], "dur": 1.5}, {"rest": true, "dur": 0.25}, {"mel": [4, 2], "bass": null, "dur": 0.25}], "gap_after": 0}, {"label": "Bells on bobtails ring, making spirits bright,", "section": "verse", "events": [{"mel": [4, 2], "bass": [5, 0], "dur": 0.5}, {"mel": [2, 2], "bass": null, "dur": 0.5}, {"mel": [2, 0], "bass": null, "dur": 0.5}, {"mel": [3, 2], "bass": null, "dur": 0.5}, {"mel": [4, 2], "bass": [5, 0], "dur": 1.5}, {"rest": true, "dur": 0.25}, {"mel": [4, 2], "bass": null, "dur": 0.25}, {"mel": [4, 2], "bass": [5, 0], "dur": 0.5}, {"mel": [2, 2], "bass": null, "dur": 0.5}, {"mel": [2, 0], "bass": null, "dur": 0.5}, {"mel": [3, 2], "bass": null, "dur": 0.5}, {"mel": [4, 4], "bass": [5, 0], "dur": 1.5}, {"rest": true, "dur": 0.25}, {"mel": [4, 4], "bass": null, "dur": 0.25}], "gap_after": 0}, {"label": "What fun it is to ride and sing a sleighing song tonight!", "section": "verse", "events": [{"mel": [4, 4], "bass": null, "dur": 0.5}, {"mel": [2, 3], "bass": null, "dur": 0.5}, {"mel": [2, 2], "bass": null, "dur": 0.5}, {"mel": [2, 0], "bass": null, "dur": 0.5}, {"mel": [1, 0], "bass": [5, 0], "dur": 0.5}, {"mel": [1, 0], "bass": null, "dur": 0.5}, {"mel": [1, 0], "bass": null, "dur": 0.5}, {"mel": [1, 0], "bass": null, "dur": 0.5}, {"mel": [1, 2], "bass": [6, 0], "dur": 0.5}, {"mel": [1, 0], "bass": null, "dur": 0.5}, {"mel": [2, 3], "bass": null, "dur": 0.5}, {"mel": [2, 0], "bass": null, "dur": 0.5}, {"mel": [3, 2], "bass": [5, 0], "dur": 1.0}, {"mel": [1, 0], "bass": null, "dur": 1.0}], "gap_after": 0}, {"label": "Jingle bells, jingle bells, jingle all the way!", "section": "chorus", "events": [{"mel": [2, 2], "bass": [5, 0], "dur": 0.5}, {"mel": [2, 2], "bass": null, "dur": 0.5}, {"mel": [2, 2], "bass": null, "dur": 1.0}, {"mel": [2, 2], "bass": [5, 0], "dur": 0.5}, {"mel": [2, 2], "bass": null, "dur": 0.5}, {"mel": [2, 2], "bass": null, "dur": 1.0}, {"mel": [2, 2], "bass": [5, 0], "dur": 0.5}, {"mel": [1, 0], "bass": null, "dur": 0.5}, {"mel": [3, 2], "bass": null, "dur": 0.75}, {"mel": [2, 0], "bass": null, "dur": 0.25}, {"mel": [2, 2], "bass": [5, 0], "dur": 2.0}], "gap_after": 0}, {"label": "Oh, what fun it is to ride in a one-horse open sleigh!", "section": "chorus", "events": [{"mel": [2, 3], "bass": [4, 0], "dur": 0.5}, {"mel": [2, 3], "bass": null, "dur": 0.5}, {"mel": [2, 3], "bass": null, "dur": 0.75}, {"mel": [2, 3], "bass": null, "dur": 0.25}, {"mel": [2, 3], "bass": [5, 0], "dur": 0.5}, {"mel": [2, 2], "bass": null, "dur": 0.5}, {"mel": [2, 2], "bass": null, "dur": 0.5}, {"mel": [2, 2], "bass": null, "dur": 0.25}, {"mel": [2, 2], "bass": null, "dur": 0.25}, {"mel": [2, 2], "bass": null, "dur": 0.5}, {"mel": [2, 0], "bass": null, "dur": 0.5}, {"mel": [2, 0], "bass": null, "dur": 0.5}, {"mel": [2, 2], "bass": null, "dur": 0.5}, {"mel": [2, 0], "bass": [6, 0], "dur": 1.0}, {"mel": [1, 0], "bass": null, "dur": 1.0}], "gap_after": 0}, {"label": "Jingle bells, jingle bells, jingle all the way!", "section": "chorus", "events": [{"mel": [2, 2], "bass": [5, 0], "dur": 0.5}, {"mel": [2, 2], "bass": null, "dur": 0.5}, {"mel": [2, 2], "bass": null, "dur": 1.0}, {"mel": [2, 2], "bass": [5, 0], "dur": 0.5}, {"mel": [2, 2], "bass": null, "dur": 0.5}, {"mel": [2, 2], "bass": null, "dur": 1.0}, {"mel": [2, 2], "bass": [5, 0], "dur": 0.5}, {"mel": [1, 0], "bass": null, "dur": 0.5}, {"mel": [3, 2], "bass": null, "dur": 0.75}, {"mel": [2, 0], "bass": null, "dur": 0.25}, {"mel": [1, 0], "bass": [5, 0], "dur": 2.0}], "gap_after": 0}, {"label": "Oh, what fun it is to ride in a one-horse open sleigh!", "section": "chorus", "events": [{"mel": [2, 3], "bass": [4, 0], "dur": 0.5}, {"mel": [2, 3], "bass": null, "dur": 0.5}, {"mel": [2, 3], "bass": null, "dur": 0.75}, {"mel": [2, 3], "bass": null, "dur": 0.25}, {"mel": [2, 3], "bass": [5, 0], "dur": 0.5}, {"mel": [2, 2], "bass": null, "dur": 0.5}, {"mel": [2, 2], "bass": null, "dur": 0.5}, {"mel": [2, 2], "bass": null, "dur": 0.25}, {"mel": [2, 2], "bass": null, "dur": 0.25}, {"mel": [1, 0], "bass": [6, 0], "dur": 0.5}, {"mel": [1, 0], "bass": null, "dur": 0.5}, {"mel": [2, 3], "bass": null, "dur": 0.5}, {"mel": [2, 0], "bass": null, "dur": 0.5}, {"mel": [3, 2], "bass": [5, 0], "dur": 1.0}, {"rest": true, "dur": 1.0}], "gap_after": 0}], "groups": [{"name": "Куплет · Verse", "from": 0, "to": 3}, {"name": "Припев · Chorus", "from": 4, "to": 7}]}];
 
-  let mode = "pass1";
-  let audioCtx = null;
-  let micStream = null;
-  let analyser = null;
-  let frameBuf = null;
-  let session = null;
-  let practiceNotes = [];
-  let practiceStart = 0;
-  let rafId = 0;
-  let detecting = false;
-  let previewPlaying = false;
-  let previewStop = null;
-  let demoTimer = 0;
-  let wakeLock = null;
-  let elapsedEnd = 0;
+const OPEN = [64, 59, 55, 50, 45, 40];
+const freqOf = (s, f) => 440 * Math.pow(2, (OPEN[s - 1] + f - 69) / 12);
+let audioCtx = null, sources = [], timers = [], playingId = null, speed = 1, current = 0;
 
-  const $ = (id) => document.getElementById(id);
-  const screens = {
-    start: $("screen-start"),
-    mic: $("screen-mic"),
-    cal: $("screen-cal"),
-    practice: $("screen-practice"),
-    read: $("screen-read"),
-    end: $("screen-end"),
-  };
-  const CAL_KEY = "kuznechik-cal-v1";
-  let calRaf = 0;
-  let returnAfterRead = "start";
-
-  function show(name) {
-    Object.values(screens).forEach((s) => s.classList.remove("active"));
-    screens[name].classList.add("active");
-  }
-
-  function sectionLabel(line) {
-    if (line <= 3) return "Куплет 1 · Kıta 1";
-    if (line <= 7) return "Припев · Nakarat";
-    if (line <= 11) return "Куплет 2 · Kıta 2";
-    return "Припев · Nakarat";
-  }
-
-  function loadBest() {
-    try {
-      return JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
-    } catch {
-      return null;
-    }
-  }
-
-  function formatBest(b) {
-    if (!b) return "";
-    const pct = Math.round((b.firstTry / b.total) * 100);
-    return `Лучшее: ${"★".repeat(b.stars)}${"☆".repeat(5 - b.stars)} (${pct}% с первого раза)`;
-  }
-
-  function updateBestStart() {
-    const b = loadBest();
-    const el = $("best-start");
-    if (b && b.stars) {
-      el.textContent = formatBest(b);
-      el.hidden = false;
-    } else el.hidden = true;
-  }
-
-  function saveBest(score) {
-    if (DEMO) return;
-    const prev = loadBest();
-    const rate = score.total ? score.firstTry / score.total : 0;
-    const better =
-      !prev ||
-      score.stars > prev.stars ||
-      (score.stars === prev.stars && rate > (prev.firstTry / prev.total || 0));
-    if (better) {
-      localStorage.setItem(
-        STORAGE_KEY,
-        JSON.stringify({
-          stars: score.stars,
-          firstTry: score.firstTry,
-          total: score.total,
-          mode,
-        }),
-      );
-    }
-  }
-
-  function formatTime(sec) {
-    sec = Math.round(sec);
-    if (sec < 60) return `${sec} сек`;
-    const m = Math.floor(sec / 60);
-    const s = sec % 60;
-    return `${m}:${String(s).padStart(2, "0")}`;
-  }
-
-  document.querySelectorAll(".mode-card").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      document.querySelectorAll(".mode-card").forEach((c) => c.classList.remove("selected"));
-      btn.classList.add("selected");
-      mode = btn.dataset.mode;
-    });
-  });
-
-  async function ensureAudio() {
-    const AC = window.AudioContext || window.webkitAudioContext;
-    if (!audioCtx) audioCtx = new AC();
-    if (audioCtx.state === "suspended") await audioCtx.resume();
-    return audioCtx;
-  }
-
-  function karplusPluck(freq, dur, amp, ctx) {
-    const sr = ctx.sampleRate;
-    const n = Math.max(2, Math.round(sr / freq));
-    const len = Math.ceil(dur * sr);
-    const buf = ctx.createBuffer(1, len, sr);
-    const ch = buf.getChannelData(0);
-    for (let i = 0; i < n; i++) ch[i] = (Math.random() * 2 - 1) * amp;
-    for (let i = n; i < len; i++) {
-      ch[i] = 0.996 * 0.5 * (ch[i - n] + ch[i - n + 1]);
-    }
-    return buf;
-  }
-
-  function playBuffer(buf, when = 0) {
-    const src = audioCtx.createBufferSource();
-    src.buffer = buf;
-    src.connect(audioCtx.destination);
-    src.start(when);
-    return src;
-  }
-
-  function playMelody(notes, beatSec) {
-    return new Promise((resolve) => {
-      const ctx = audioCtx;
-      const tempo = beatSec * 1.05;
-      let t = ctx.currentTime + 0.05;
-      const sources = [];
-      for (const n of notes) {
-        const f = K.freqOf(n.string, n.fret);
-        const d = (n.dur || 1) * tempo * 0.85;
-        sources.push(playBuffer(karplusPluck(f, d, 0.35, ctx), t));
-        if (n.bass) {
-          const fb = K.freqOf(n.bass.string, n.bass.fret);
-          sources.push(playBuffer(karplusPluck(fb, d * 1.1, 0.25, ctx), t));
-        }
-        t += tempo * (n.dur || 1);
+async function ensureAudio() {
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!audioCtx) audioCtx = new AC();
+  if (audioCtx.state === "suspended") await audioCtx.resume();
+  return audioCtx;
+}
+function karplusPluck(freq, dur, amp) {
+  const sr = audioCtx.sampleRate;
+  const n = Math.max(2, Math.round(sr / freq));
+  const len = Math.ceil(dur * sr);
+  const buf = audioCtx.createBuffer(1, len, sr);
+  const ch = buf.getChannelData(0);
+  for (let i = 0; i < n; i++) ch[i] = (Math.random() * 2 - 1) * amp;
+  for (let i = n; i < len; i++) ch[i] = 0.996 * 0.5 * (ch[i - n] + ch[i - n + 1]);
+  return buf;
+}
+function pluck(freq, when, dur, amp) {
+  const src = audioCtx.createBufferSource();
+  src.buffer = karplusPluck(freq, dur, amp);
+  src.connect(audioCtx.destination);
+  src.start(when);
+  sources.push(src);
+}
+function stopAll() {
+  sources.forEach((s) => { try { s.stop(); } catch (_) {} });
+  sources = [];
+  timers.forEach((t) => clearTimeout(t));
+  timers = [];
+  playingId = null;
+  updatePlayUI();
+}
+function playLines(id, lineIdxs) {
+  stopAll();
+  const w = WEEKS[current];
+  const beatSec = w.beat / speed;
+  const start = audioCtx.currentTime + 0.08;
+  let t = start;
+  playingId = id;
+  lineIdxs.forEach((li) => {
+    const line = w.lines[li];
+    const delayMs = (t - audioCtx.currentTime) * 1000;
+    timers.push(setTimeout(() => highlightLine(li), Math.max(0, delayMs)));
+    for (const e of line.events) {
+      const d = e.dur * beatSec;
+      if (!e.rest) {
+        const ring = Math.min(2.2, Math.max(0.6, d * 1.6));
+        pluck(freqOf(e.mel[0], e.mel[1]), t, ring, 0.35);
+        if (e.bass) pluck(freqOf(e.bass[0], e.bass[1]), t, Math.min(2.6, ring * 1.2), 0.28);
       }
-      const end = t + 0.1;
-      const check = () => {
-        if (ctx.currentTime >= end) resolve();
-        else requestAnimationFrame(check);
-      };
-      check();
-      previewStop = () => {
-        sources.forEach((s) => {
-          try {
-            s.stop();
-          } catch (_) {}
-        });
-        resolve();
-      };
-    });
+      t += d;
+    }
+    t += (line.gap_after || 0) * beatSec;
+  });
+  const endMs = (t - audioCtx.currentTime) * 1000 + 500;
+  timers.push(setTimeout(() => { playingId = null; sources = []; updatePlayUI(); }, endMs));
+  updatePlayUI();
+}
+function highlightLine(li) {
+  document.querySelectorAll(".line-btn").forEach((b) => b.classList.toggle("playing", Number(b.dataset.line) === li));
+}
+function updatePlayUI() {
+  const b = document.getElementById("btn-play");
+  const all = playingId === "all";
+  b.innerHTML = all ? "&#9632; Стоп" : "&#9654; Играть всю песню";
+  b.classList.toggle("playing", all);
+  if (playingId === null || playingId === "all") {
+    if (playingId === null) document.querySelectorAll(".line-btn").forEach((x) => x.classList.remove("playing"));
   }
+}
+function esc(s) { return String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
 
-  async function togglePreview(notes) {
+function renderWeek(i) {
+  stopAll();
+  current = i;
+  const w = WEEKS[i];
+  document.querySelectorAll(".week-tab").forEach((b) => b.setAttribute("aria-selected", Number(b.dataset.week) === i ? "true" : "false"));
+  document.getElementById("title").textContent = w.title;
+  document.getElementById("sub").textContent = w.sub;
+  document.title = w.title;
+  const pdf = document.getElementById("btn-pdf");
+  pdf.href = w.pdf; pdf.setAttribute("download", w.pdfname);
+  document.getElementById("btn-pdf-open").href = w.pdf;
+  document.getElementById("pages").innerHTML = w.pages.map((p, k) =>
+    '<img class="tab-page" src="' + p.src + '" width="1600" height="2260" alt="' + esc(p.alt) + '"' + (k ? ' loading="lazy"' : "") + '>').join("");
+  let h = "";
+  w.groups.forEach((g) => {
+    h += '<p class="group-label">' + esc(g.name) + '</p><div class="line-btns">';
+    for (let li = g.from; li <= g.to; li++) {
+      const L = w.lines[li];
+      h += '<button type="button" class="line-btn" data-line="' + li + '"><span class="n">&#9654;</span><span>' + esc(L.label) +
+        (L.tr ? ' <span class="tr">· ' + esc(L.tr) + '</span>' : "") + '</span></button>';
+    }
+    h += '</div>';
+  });
+  document.getElementById("lines").innerHTML = h;
+  document.querySelectorAll(".line-btn").forEach((b) => b.addEventListener("click", async () => {
+    const li = Number(b.dataset.line);
+    const was = playingId === "line" + li;
     await ensureAudio();
-    if (previewPlaying) {
-      previewPlaying = false;
-      if (previewStop) previewStop();
-      previewStop = null;
-      return;
-    }
-    previewPlaying = true;
-    await playMelody(notes, K.SONG.beat);
-    previewPlaying = false;
-    previewStop = null;
-  }
+    if (was) { stopAll(); return; }
+    playLines("line" + li, [li]);
+  }));
+  try { history.replaceState(null, "", "#" + w.id); } catch (_) {}
+}
 
-  $("btn-listen-start").addEventListener("click", () => {
-    const notes = K.notesForMode(mode);
-    togglePreview(notes);
-  });
+document.querySelectorAll(".week-tab").forEach((b) => b.addEventListener("click", () => renderWeek(Number(b.dataset.week))));
+document.getElementById("btn-play").addEventListener("click", async () => {
+  await ensureAudio();
+  if (playingId === "all") { stopAll(); return; }
+  playLines("all", WEEKS[current].lines.map((_, i) => i));
+});
+document.querySelectorAll(".tempo button").forEach((b) => b.addEventListener("click", () => {
+  speed = Number(b.dataset.speed);
+  document.querySelectorAll(".tempo button").forEach((x) => x.setAttribute("aria-pressed", x === b ? "true" : "false"));
+  if (playingId !== null) stopAll();
+}));
+document.getElementById("btn-print").addEventListener("click", () => window.print());
 
-  async function requestMic() {
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({
-        audio: {
-          echoCancellation: { ideal: false },
-          noiseSuppression: { ideal: false },
-          autoGainControl: { ideal: false },
-        },
-        video: false,
-      });
-      return stream;
-    } catch {
-      return null;
-    }
-  }
-
-  async function setupAnalyser(stream) {
-    await ensureAudio();
-    if (micStream && micStream !== stream) micStream.getTracks().forEach((t) => t.stop());
-    micStream = stream;
-    const src = audioCtx.createMediaStreamSource(stream);
-    analyser = audioCtx.createAnalyser();
-    analyser.fftSize = 4096;
-    analyser.smoothingTimeConstant = 0;
-    src.connect(analyser);
-    frameBuf = new Float32Array(analyser.fftSize);
-  }
-
-  function stopMic() {
-    if (micStream) {
-      micStream.getTracks().forEach((t) => t.stop());
-      micStream = null;
-    }
-    analyser = null;
-  }
-
-  async function requestWakeLock() {
-    try {
-      if ("wakeLock" in navigator) wakeLock = await navigator.wakeLock.request("screen");
-    } catch (_) {}
-  }
-
-  document.addEventListener("visibilitychange", () => {
-    if (document.visibilityState === "visible" && screens.practice.classList.contains("active")) {
-      requestWakeLock();
-    }
-  });
-
-  function buildSyllableHtml(text, spans, highlight) {
-    if (!spans || !spans.length) return escapeHtml(text);
-    const parts = [];
-    let pos = 0;
-    const sorted = [...spans].sort((a, b) => a[0] - b[0]);
-    for (const [a, b] of sorted) {
-      if (pos < a) parts.push(escapeHtml(text.slice(pos, a)));
-      const chunk = text.slice(a, b);
-      if (highlight) parts.push(`<span class="syl-hi">${escapeHtml(chunk)}</span>`);
-      else parts.push(escapeHtml(chunk));
-      pos = b;
-    }
-    if (pos < text.length) parts.push(escapeHtml(text.slice(pos)));
-    return parts.join("");
-  }
-
-  function escapeHtml(s) {
-    return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-  }
-
-  function renderLyrics(note) {
-    if (!note) return;
-    const line = K.SONG.lines[note.line];
-    const ru = buildSyllableHtml(line.ru, line.rus[note.syllable], true);
-    const tr = buildSyllableHtml(line.tr, line.trs[note.syllable], true);
-    $("lyrics").innerHTML = `<p class="lyric-ru">${ru}</p><p class="lyric-tr">${tr}</p>`;
-    $("section-label").textContent = sectionLabel(note.line);
-  }
-
-  function renderStaff() {
-    const idx = session.index;
-    const total = practiceNotes.length;
-    const from = Math.max(0, idx - 2);
-    const to = Math.min(total, idx + 6);
-    const cols = to - from;
-    const w = Math.max(320, cols * 52 + 60);
-    const h = 180;
-    const padL = 28;
-    const padT = 22;
-    const rowH = (h - padT * 2) / 5;
-    const playX = padL + (idx - from + 0.55) * 52;
-
-    let svg = `<svg class="staff" viewBox="0 0 ${w} ${h}" xmlns="http://www.w3.org/2000/svg">`;
-    for (let s = 0; s < 6; s++) {
-      const y = padT + s * rowH;
-      svg += `<text class="str-label" x="4" y="${y + 4}">${STRING_NAMES[s]}</text>`;
-      svg += `<line class="staff-line" x1="${padL}" y1="${y}" x2="${w - 8}" y2="${y}"/>`;
-    }
-    if (idx < total) {
-      svg += `<line class="playhead" x1="${playX}" y1="${padT - 4}" x2="${playX}" y2="${h - padT + 4}"/>`;
-    }
-    for (let i = from; i < to; i++) {
-      const n = practiceNotes[i];
-      const x = padL + (i - from + 0.5) * 52;
-      const melY = padT + (n.string - 1) * rowH;
-      let melClass = "note-num note-mel";
-      if (i < idx) melClass += " done";
-      svg += `<g class="note-hit" data-i="${i}">`;
-      svg += `<rect x="${x - 24}" y="0" width="48" height="${h}" fill="transparent"></rect>`;
-      if (i === idx) svg += `<circle class="note-cur-circle" cx="${x}" cy="${melY}" r="18"/>`;
-      svg += `<text class="${melClass}" x="${x}" y="${melY}">${n.fret}</text>`;
-      if (n.bass) {
-        const bY = padT + (n.bass.string - 1) * rowH;
-        svg += `<text class="note-num note-bass" x="${x}" y="${bY}">${n.bass.fret}</text>`;
-      }
-      svg += `</g>`;
-    }
-    svg += "</svg>";
-    $("staff-wrap").innerHTML = svg;
-  }
-
-  function renderHint(note) {
-    const box = $("hint-box");
-    if (!session.hint || session.finished) {
-      box.hidden = true;
-      return;
-    }
-    const si = note.string - 1;
-    const ruS = STRING_LABELS.ru[si];
-    const trS = STRING_LABELS.tr[si];
-    let fretText =
-      note.fret === 0
-        ? `<p>Не нажимай лад — просто щипни <strong>${ruS}</strong>.</p><p class="subtitle-tr">Perdeye basma — sadece <strong>${trS}</strong> teli çek.</p>`
-        : `<p>Сыграй <strong>${ruS}</strong>, лад <strong>${note.fret}</strong>.</p><p class="subtitle-tr"><strong>${trS}</strong> tel, <strong>${note.fret}</strong>. perde.</p>`;
-    let sketch = `<svg class="hint-sketch" viewBox="0 0 120 100" xmlns="http://www.w3.org/2000/svg">`;
-    for (let s = 0; s < 6; s++) {
-      const y = 10 + s * 14;
-      sketch += `<line x1="20" y1="${y}" x2="110" y2="${y}" stroke="#999" stroke-width="1"/>`;
-      sketch += `<text x="2" y="${y + 4}" font-size="8" fill="#888">${STRING_NAMES[s]}</text>`;
-    }
-    const hy = 10 + (note.string - 1) * 14;
-    sketch += `<circle cx="65" cy="${hy}" r="6" fill="${note.fret === 0 ? "#f0b400" : "#f0b400"}"/>`;
-    if (note.fret > 0) sketch += `<text x="65" y="${hy + 4}" text-anchor="middle" font-size="9" font-weight="bold">${note.fret}</text>`;
-    sketch += "</svg>";
-    box.innerHTML = `<p>Подсказка:</p>${fretText}${sketch}<button type="button" id="btn-skip" class="btn-primary">Пропустить</button>`;
-    box.hidden = false;
-    $("btn-skip").addEventListener("click", onSkip);
-  }
-
-  function updateProgress() {
-    const i = session.index;
-    const t = practiceNotes.length;
-    $("progress-text").textContent = `${Math.min(i + 1, t)} / ${t}`;
-    $("progress-fill").style.width = `${(i / t) * 100}%`;
-  }
-
-  function updateListenUI() {
-    $("level-fill").style.width = `${Math.min(100, (session.level || 0) * 100)}%`;
-    const st = $("listen-status");
-    if (previewPlaying || !detecting) {
-      st.textContent = "слушаю…";
-      return;
-    }
-    const time = (performance.now() - practiceStart) / 1000;
-    const pitch = $("pitch-name");
-    pitch.textContent = session.heardPc != null && session.heardFreq ? K.noteNameRu(session.heardPc) : "—";
-    if (session.ackUntil && time < session.ackUntil) {
-      st.textContent = "щипок услышан";
-      return;
-    }
-    if (session.feedback && time < session.feedbackUntil) {
-      st.textContent = session.feedback;
-      return;
-    }
-    st.textContent = "жду следующую ноту";
-  }
-
-  function synthPluckBuffer(note, sr) {
-    const freq = K.freqOf(note.string, note.fret);
-    const lead = Math.floor(sr * 0.08);
-    const body = Math.floor(sr * 0.4);
-    const out = new Float32Array(lead + body);
-    const harms = [1, 0.5, 0.28, 0.16];
-    for (let i = 0; i < body; i++) {
-      const t = i / sr;
-      const env = Math.exp(-2.6 * t) * (1 - Math.exp(-t / 0.003));
-      let s = 0;
-      for (let h = 0; h < harms.length; h++) s += harms[h] * Math.sin(2 * Math.PI * freq * (h + 1) * t);
-      out[lead + i] = s * env * 0.42;
-    }
-    return out;
-  }
-
-  function onSkip() {
-    const time = (performance.now() - practiceStart) / 1000;
-    K.skipNote(session, time);
-    afterNoteChange();
-  }
-
-  function afterNoteChange() {
-    if (session.finished) {
-      endPractice(false);
-      return;
-    }
-    const note = practiceNotes[session.index];
-    renderStaff();
-    renderLyrics(note);
-    updateProgress();
-    renderHint(note);
-    updateListenUI();
-  }
-
-  function listenLoop() {
-    if (!detecting || !session || session.finished) return;
-    rafId = requestAnimationFrame(listenLoop);
-    const time = (performance.now() - practiceStart) / 1000;
-    if (DEMO) return;
-
-    if (previewPlaying) return;
-
-    analyser.getFloatTimeDomainData(frameBuf);
-    const frame = frameBuf;
-    const sr = audioCtx.sampleRate;
-    const before = session.index;
-    K.processFrame(session, frame, sr, time);
-    if (session.finished) {
-      endPractice(false);
-      return;
-    }
-    if (session.index > before) afterNoteChange();
-    else {
-      const note = practiceNotes[session.index];
-      if (session.hint && $("hint-box").hidden) renderHint(note);
-      updateListenUI();
-    }
-  }
-
-  function runDemoStep() {
-    if (!DEMO || !session || session.finished) {
-      if (session && session.finished) endPractice(false);
-      return;
-    }
-    const time = (performance.now() - practiceStart) / 1000;
-    const note = practiceNotes[session.index];
-    const sr = 48000;
-    const buf = synthPluckBuffer(note, sr);
-    const win = 4096;
-    const hop = 1024;
-    const before = session.index;
-    for (let i = 0; i + win <= buf.length; i += hop) {
-      K.processFrame(session, buf.subarray(i, i + win), sr, time + i / sr);
-      if (session.index > before) break;
-    }
-    afterNoteChange();
-    if (!session.finished) demoTimer = setTimeout(runDemoStep, 700);
-  }
-
-  async function startPractice() {
-    practiceNotes = K.notesForMode(mode);
-    session = K.createSession(practiceNotes);
-    const savedCal = loadCal();
-    if (savedCal) K.applyProfile(session, savedCal);
-    session.waitSince = 0;
-    practiceStart = performance.now();
-    detecting = true;
-    show("practice");
-    renderStaff();
-    renderLyrics(practiceNotes[0]);
-    updateProgress();
-    $("hint-box").hidden = true;
-    requestWakeLock();
-
-    if (DEMO) {
-      demoTimer = setTimeout(runDemoStep, 700);
-      return;
-    }
-    cancelAnimationFrame(rafId);
-    listenLoop();
-  }
-
-  function endPractice(early) {
-    detecting = false;
-    cancelAnimationFrame(rafId);
-    clearTimeout(demoTimer);
-    if (!session.finished && early) session.finished = false;
-    elapsedEnd = (performance.now() - practiceStart) / 1000;
-    const score = K.scoreSession(session);
-    if (!DEMO) saveBest(score);
-    stopMic();
-    showEnd(score);
-  }
-
-  function showEnd(score) {
-    show("end");
-    const stars = score.stars;
-    $("stars-display").textContent = "★".repeat(stars) + "☆".repeat(5 - stars);
-    $("msg-ru").textContent = MSGS[stars][0];
-    $("msg-tr").textContent = MSGS[stars][1];
-    $("time-taken").textContent = formatTime(elapsedEnd);
-    const b = loadBest();
-    $("best-end").textContent = b ? formatBest(b) : "";
-    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) runConfetti();
-  }
-
-  function runConfetti() {
-    const canvas = $("confetti");
-    canvas.hidden = false;
-    const ctx = canvas.getContext("2d");
-    canvas.width = window.innerWidth;
-    canvas.height = window.innerHeight;
-    const pieces = Array.from({ length: 80 }, () => ({
-      x: Math.random() * canvas.width,
-      y: -20 - Math.random() * 100,
-      vx: (Math.random() - 0.5) * 3,
-      vy: 2 + Math.random() * 4,
-      color: ["#f0b400", "#6cb04a", "#1e4e92", "#8d1d1d"][Math.floor(Math.random() * 4)],
-      r: 4 + Math.random() * 4,
-    }));
-    const start = performance.now();
-    function frame(now) {
-      const t = now - start;
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      for (const p of pieces) {
-        p.x += p.vx;
-        p.y += p.vy;
-        ctx.fillStyle = p.color;
-        ctx.fillRect(p.x, p.y, p.r, p.r * 1.4);
-      }
-      if (t < 2500) requestAnimationFrame(frame);
-      else canvas.hidden = true;
-    }
-    requestAnimationFrame(frame);
-  }
-
-  $("btn-start").addEventListener("click", async () => {
-    if (DEMO) {
-      startPractice();
-      return;
-    }
-    // getUserMedia must start inside this tap. Do not await anything first,
-    // or iOS Safari drops the gesture and the permission prompt never appears.
-    const micPromise = !micStream || !micStream.active ? requestMic() : Promise.resolve(micStream);
-    const audioPromise = ensureAudio();
-    const stream = await micPromise;
-    if (!stream) {
-      show("mic");
-      return;
-    }
-    try {
-      await audioPromise;
-    } catch (_) {}
-    await setupAnalyser(stream);
-    if (!loadCal()) runCalibration();
-    else startPractice();
-  });
-
-  $("btn-mic-retry").addEventListener("click", () => $("btn-start").click());
-  $("btn-mic-back").addEventListener("click", () => show("start"));
-
-  $("btn-listen-practice").addEventListener("click", async () => {
-    if (!session) return;
-    const note = practiceNotes[session.index];
-    const lineIdx = note.line;
-    const lineNotes = practiceNotes.filter((n) => n.line === lineIdx);
-    const wasDetecting = detecting;
-    detecting = false;
-    previewPlaying = true;
-    await ensureAudio();
-    await playMelody(lineNotes, K.SONG.beat);
-    previewPlaying = false;
-    const time = (performance.now() - practiceStart) / 1000;
-    session.waitSince = time;
-    session.hint = false;
-    $("hint-box").hidden = true;
-    detecting = wasDetecting;
-    if (detecting) listenLoop();
-  });
-
-  $("btn-finish").addEventListener("click", () => endPractice(true));
-
-  $("btn-again").addEventListener("click", async () => {
-    if (DEMO) {
-      startPractice();
-      return;
-    }
-    if (!micStream || !micStream.active) {
-      const micPromise = requestMic();
-      const audioPromise = ensureAudio();
-      const stream = await micPromise;
-      if (!stream) {
-        show("mic");
-        return;
-      }
-      try {
-        await audioPromise;
-      } catch (_) {}
-      await setupAnalyser(stream);
-    }
-    startPractice();
-  });
-
-  $("btn-home").addEventListener("click", () => {
-    updateBestStart();
-    show("start");
-  });
-
-  function loadCal() {
-    try {
-      return JSON.parse(localStorage.getItem(CAL_KEY) || "null");
-    } catch (e) {
-      return null;
-    }
-  }
-  function saveCal(profile) {
-    try {
-      localStorage.setItem(CAL_KEY, JSON.stringify(profile));
-    } catch (e) {}
-  }
-
-  let calStop = false;
-  function runCalibration() {
-    calStop = false;
-    detecting = false;
-    cancelAnimationFrame(rafId);
-    show("cal");
-    $("btn-cal-skip").textContent = "Пропустить";
-    $("cal-status").textContent = "Посиди тихо 3 секунды.";
-    const t0 = performance.now();
-    let quiet = null;
-    let quietRms = Infinity;
-    function rmsOf(buf) {
-      let s = 0;
-      for (let i = 0; i < buf.length; i++) s += buf[i] * buf[i];
-      return Math.sqrt(s / buf.length);
-    }
-    function noiseStep() {
-      if (calStop) return;
-      if (!analyser || !frameBuf) {
-        startPractice();
-        return;
-      }
-      analyser.getFloatTimeDomainData(frameBuf);
-      const r = rmsOf(frameBuf);
-      $("cal-level").style.width = Math.min(100, r * 900) + "%";
-      if (r < quietRms) {
-        quietRms = r;
-        quiet = frameBuf.slice(0);
-      }
-      if (performance.now() - t0 < 3000) calRaf = requestAnimationFrame(noiseStep);
-      else beginPluck(quiet || frameBuf.slice(0), performance.now());
-    }
-    function beginPluck(quietFrame, tPluck) {
-      $("cal-status").textContent = "Теперь щипни любую струну — или нажми «Дальше».";
-      $("btn-cal-skip").textContent = "Дальше";
-      const noiseProfile = K.profileFromNoise(quietFrame);
-      const base = Math.max(noiseProfile.gate, 0.004);
-      function waitPluck() {
-        if (calStop) return;
-        analyser.getFloatTimeDomainData(frameBuf);
-        const r = rmsOf(frameBuf);
-        $("cal-level").style.width = Math.min(100, (r / (base * 5)) * 100) + "%";
-        if (r > base * 2.2 && performance.now() - tPluck > 250) {
-          saveCal(K.profileFromPluck(noiseProfile, frameBuf.slice(0)));
-          startPractice();
-          return;
-        }
-        if (performance.now() - tPluck > 4500) {
-          saveCal(noiseProfile);
-          startPractice();
-          return;
-        }
-        calRaf = requestAnimationFrame(waitPluck);
-      }
-      calRaf = requestAnimationFrame(waitPluck);
-    }
-    calRaf = requestAnimationFrame(noiseStep);
-  }
-
-  function renderReading() {
-    $("read-body").innerHTML =
-      '<div class="tab-pages">' +
-      '<img class="tab-page" src="tabs/p1.png" width="1600" height="2260" alt="Табы: мелодия на 1-й струне с басом">' +
-      '<img class="tab-page" src="tabs/p2.png" width="1600" height="2260" alt="Текст песни: русский и турецкий">' +
-      '</div>' +
-      '<p class="pdf-link no-print"><a href="tabs/kuznechik_tab_s1.pdf" download>Скачать PDF (табы и текст)</a></p>';
-  }
-
-  function openReading(from) {
-    returnAfterRead = from;
-    renderReading();
-    detecting = false;
-    show("read");
-  }
-
-  $("staff-wrap").addEventListener("click", (ev) => {
-    const hit = ev.target.closest("[data-i]");
-    if (!hit || !session) return;
-    const time = (performance.now() - practiceStart) / 1000;
-    K.jumpTo(session, Number(hit.getAttribute("data-i")), time);
-    afterNoteChange();
-  });
-  $("btn-back").addEventListener("click", () => {
-    if (!session) return;
-    const time = (performance.now() - practiceStart) / 1000;
-    if (K.stepBack(session, time)) afterNoteChange();
-  });
-  $("btn-open-tabs").addEventListener("click", () => openReading("start"));
-  $("btn-open-tabs-practice").addEventListener("click", () => openReading("practice"));
-  $("btn-read-back").addEventListener("click", () => {
-    if (returnAfterRead === "practice" && session && !session.finished) {
-      show("practice");
-      detecting = !DEMO;
-      if (detecting) listenLoop();
-    } else show("start");
-  });
-  $("btn-cal-skip").addEventListener("click", () => {
-    calStop = true;
-    cancelAnimationFrame(calRaf);
-    startPractice();
-  });
-  async function ensureMicThenCal() {
-    if (DEMO) return;
-    const micPromise = !micStream || !micStream.active ? requestMic() : Promise.resolve(micStream);
-    const audioPromise = ensureAudio();
-    const stream = await micPromise;
-    if (!stream) {
-      show("mic");
-      return;
-    }
-    try {
-      await audioPromise;
-    } catch (e) {}
-    await setupAnalyser(stream);
-    runCalibration();
-  }
-  $("btn-recal").addEventListener("click", () => ensureMicThenCal());
-  $("btn-recal-start").addEventListener("click", () => ensureMicThenCal());
-
-  updateBestStart();
-  if (DEMO) {
-    document.querySelector('.mode-card[data-mode="pass1"]').click();
-    setTimeout(() => $("btn-start").click(), 300);
-  }
-})();
+const startIdx = Math.max(0, WEEKS.findIndex((w) => "#" + w.id === location.hash));
+renderWeek(startIdx);
+window.addEventListener("hashchange", () => {
+  const i = WEEKS.findIndex((w) => "#" + w.id === location.hash);
+  if (i >= 0 && i !== current) renderWeek(i);
+});
 </script>
 </body>
 </html>
